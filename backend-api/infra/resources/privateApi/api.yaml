@@ -26,10 +26,7 @@ Resources:
       Auth:
         ResourcePolicy:
           IntrinsicVpceWhitelist:
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-ExecuteApiGatewayEndpointId
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ExecuteApiGatewayEndpointId
+            - !ImportValue devplatform-spoke-vpc-ExecuteApiGatewayEndpointId
             - !If
               - IntegrateIpvCore
               - !FindInMap
