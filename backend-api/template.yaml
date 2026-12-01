@@ -6857,10 +6857,8 @@ Resources:
       Handler: proxyHandler.lambdaHandler
       Role: !GetAtt ProxyLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !Ref SpokeVpcProxyLambdaSecurityGroup
-          - - !Ref ProxyLambdaSecurityGroup
+        SecurityGroupIds:
+          - !Ref SpokeVpcProxyLambdaSecurityGroup
         SubnetIds: !If
           - UseSpokeVpc
           - - !ImportValue
@@ -6938,22 +6936,6 @@ Resources:
             Version: "2012-10-17"
           PolicyName: VpcPolicy
       RoleName: !Sub ${AWS::StackName}-proxy-lambda-role
-    Condition: ProxyApiDeployment
-
-  ProxyLambdaSecurityGroup:
-    Type: AWS::EC2::SecurityGroup
-    Properties:
-      GroupDescription: Lambda Security group ruleset.
-      GroupName: !Sub ${AWS::StackName}-proxy-sg
-      SecurityGroupEgress:
-        - CidrIp: !ImportValue
-            Fn::Sub: ${VpcStackName}-VpcCidr
-          Description: TCP HTTPS outbound to vpc.
-          FromPort: 443
-          IpProtocol: tcp
-          ToPort: 443
-      VpcId: !ImportValue
-        Fn::Sub: ${VpcStackName}-VpcId
     Condition: ProxyApiDeployment
 
   ProxyLambdaThrottleAlarm:

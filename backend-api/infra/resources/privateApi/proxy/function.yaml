@@ -44,10 +44,8 @@ Resources:
                 !Sub ${VpcStackName}-PrivateSubnetIdB
             - Fn::ImportValue:
                 !Sub ${VpcStackName}-PrivateSubnetIdC
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !Ref SpokeVpcProxyLambdaSecurityGroup
-          - - !Ref ProxyLambdaSecurityGroup
+        SecurityGroupIds:
+          - !Ref SpokeVpcProxyLambdaSecurityGroup
     Condition: ProxyApiDeployment
 
   ProxyLambdaLogGroup:
@@ -98,22 +96,6 @@ Resources:
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
-    Condition: ProxyApiDeployment
-
-  ProxyLambdaSecurityGroup:
-    Type: AWS::EC2::SecurityGroup
-    Properties:
-      GroupName: !Sub ${AWS::StackName}-proxy-sg
-      GroupDescription: Lambda Security group ruleset.
-      SecurityGroupEgress:
-        - CidrIp: !ImportValue
-            Fn::Sub: ${VpcStackName}-VpcCidr
-          Description: TCP HTTPS outbound to vpc.
-          FromPort: 443
-          IpProtocol: tcp
-          ToPort: 443
-      VpcId:  !ImportValue
-        Fn::Sub: ${VpcStackName}-VpcId
     Condition: ProxyApiDeployment
 
   SpokeVpcProxyLambdaSecurityGroup:
