@@ -126,7 +126,7 @@ jobs:
 
       - name: Run Checkov
         if: inputs.RUN_CHECKOV == 'true'
-        uses: bridgecrewio/checkov-action@b17b606d6ec72bb8ba5721ad5b7e340b80a9fc39 # v12
+        uses: bridgecrewio/checkov-action@83b08f51b20950f791f5caadcc92e336b371eb12 # v12
         with:
           directory: ${{ inputs.WORKING_DIRECTORY }}
           skip_path: ${{ inputs.WORKING_DIRECTORY }}/infra
