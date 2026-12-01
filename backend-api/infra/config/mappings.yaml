@@ -160,7 +160,7 @@ Mappings:
     DisableBrpJourney:
       dev: "true"
       build: "false"
-      staging: "false"
+      staging: "true"
       integration: "false"
       production: "false"
 
