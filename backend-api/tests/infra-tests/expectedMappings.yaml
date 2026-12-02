@@ -116,10 +116,10 @@ EnvironmentVariables:
   # Feature Flags
   DisableBrpJourney:
     dev: "true"
-    build: "false"
+    build: "true"
     staging: "true"
-    integration: "false"
-    production: "false"
+    integration: "true"
+    production: "true"
   DvlaDrivingLicenceExpiryGracePeriodInDays:
     dev: 90
     build: 90
