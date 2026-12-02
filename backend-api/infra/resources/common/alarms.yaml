@@ -189,13 +189,13 @@ Resources:
     Properties:
       ActionsEnabled: true
       AlarmActions:
-        - !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:platform-alarms-sns-warning"
+        - !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:platform-alarms-sns-critical"
       OKActions:
-        - !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:platform-alarms-sns-warning"
+        - !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:platform-alarms-sns-critical"
       InsufficientDataActions: [ ]
       AlarmDescription: !Sub
-        - "Alarms when fewer than 20% of journeys started have been issued a biometric token, in 4 of the past 5 5-minute periods with at least 150 journeys started. See runbook: ${RunbookUrl}"
-        - RunbookUrl: !FindInMap [ StaticVariables, WarningAlarmsRunbook, value ]
+        - "Alarms when fewer than 20% of journeys started have been issued a biometric token, in 4 of the past 5 5-minute periods with at least 150 journeys started. See support manual: ${SupportManualUrl}"
+        - SupportManualUrl: !FindInMap [ StaticVariables, SupportManual, value ]
       AlarmName: !Sub "${AWS::StackName}-high-threshold-low-document-selection-rate"
       EvaluationPeriods: 5
       DatapointsToAlarm: 4
