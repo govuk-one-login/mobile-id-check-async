@@ -1,9 +1,10 @@
 import { APIGatewayProxyResult, Context } from "aws-lambda";
 import "../../../tests/testUtils/matchers";
 import { SessionRegistry } from "../common/session/SessionRegistry/SessionRegistry";
+import { GetSessionError } from "../common/session/SessionRegistry/types";
 import { buildLambdaContext } from "../testUtils/mockContext";
 import { buildRequest } from "../testUtils/mockRequest";
-import { successResult } from "../utils/result";
+import { errorResult, successResult } from "../utils/result";
 import {
   expectedSecurityHeaders,
   mockInertSessionRegistry,
@@ -146,6 +147,37 @@ describe("Async Authoritative Source Check", () => {
 
       it("Returns a NotImplemented status", () => {
         expect(result.statusCode).toEqual(501);
+      });
+    });
+  });
+
+  describe("Retrieving a session", () => {
+    describe("Given there is an unexpected error retrieving the session", () => {
+      beforeEach(async () => {
+        dependencies.getSessionRegistry = () => ({
+          ...mockInertSessionRegistry,
+          getSession: vi.fn().mockResolvedValue(
+            errorResult({
+              errorType: GetSessionError.INTERNAL_SERVER_ERROR,
+            }),
+          ),
+        });
+        result = await lambdaHandlerConstructor(
+          dependencies,
+          validRequest,
+          context,
+        );
+      });
+
+      it("Returns 500 Internal server error", async () => {
+        expect(result).toStrictEqual({
+          statusCode: 500,
+          body: JSON.stringify({
+            error: "server_error",
+            error_description: "Internal Server Error",
+          }),
+          headers: expectedSecurityHeaders,
+        });
       });
     });
   });
