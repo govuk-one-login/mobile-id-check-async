@@ -7,13 +7,17 @@ import {
   badRequestResponse,
   notImplementedResponse,
   serverErrorResponse,
+  unauthorizedResponse,
 } from "../common/lambdaResponses";
 import { logger } from "../common/logging/logger";
 import { LogMessage } from "../common/logging/LogMessage";
 import { setupLogger } from "../common/logging/setupLogger";
 import { getHeader } from "../common/request/getHeader/getHeader";
 import { GetSessionBiometricTokenIssued } from "../common/session/getOperations/GetSessionBiometricTokenIssued/GetSessionBiometricTokenIssued";
-import { GetSessionFailed } from "../common/session/SessionRegistry/types";
+import {
+  GetSessionError,
+  GetSessionFailed,
+} from "../common/session/SessionRegistry/types";
 import { getAuthSourceCheckConfig } from "./authSourceCheckConfig";
 import {
   IAsyncAuthSourceCheckDependencies,
@@ -56,7 +60,9 @@ export async function lambdaHandlerConstructor(
   );
 
   if (getSessionResult.isError) {
-    return handleGetSessionError();
+    return handleGetSessionError({
+      errorData: getSessionResult.value,
+    });
   }
 
   logger.info(LogMessage.AUTH_SOURCE_CHECK_COMPLETED);
@@ -68,6 +74,21 @@ export const lambdaHandler = lambdaHandlerConstructor.bind(
   runtimeDependencies,
 );
 
-async function handleGetSessionError(): Promise<APIGatewayProxyResult> {
+async function handleGetSessionError({
+  errorData,
+}: {
+  errorData: GetSessionFailed;
+}): Promise<APIGatewayProxyResult> {
+  if (
+    [
+      GetSessionError.SESSION_NOT_FOUND,
+    ].includes(errorData.errorType)
+  ) {
+    return unauthorizedResponse(
+      "invalid_session",
+      "Session does not exist",
+    );
+  }
+
   return serverErrorResponse;
 }
