@@ -71,39 +71,39 @@ describe("Async Authoritative Source Check", () => {
       });
     });
 
-  describe("Config validation", () => {
-    describe.each(["SESSION_TABLE_NAME"])(
-      "Given %s environment variable is missing",
-      (envVar: string) => {
-        beforeEach(async () => {
-          delete dependencies.env[envVar];
-          result = await lambdaHandlerConstructor(
-            dependencies,
-            validRequest,
-            context,
-          );
-        });
-        it("returns 500 Internal server error", () => {
-          expect(result).toStrictEqual({
-            statusCode: 500,
-            body: JSON.stringify({
-              error: "server_error",
-              error_description: "Internal Server Error",
-            }),
-            headers: expectedSecurityHeaders,
+    describe("Config validation", () => {
+      describe.each(["SESSION_TABLE_NAME"])(
+        "Given %s environment variable is missing",
+        (envVar: string) => {
+          beforeEach(async () => {
+            delete dependencies.env[envVar];
+            result = await lambdaHandlerConstructor(
+              dependencies,
+              validRequest,
+              context,
+            );
           });
-        });
-        it("logs INVALID_CONFIG", () => {
-          expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
-            messageCode: "MOBILE_ASYNC_AUTH_SOURCE_CHECK_INVALID_CONFIG",
-            data: {
-              missingEnvironmentVariables: [envVar],
-            },
+          it("returns 500 Internal server error", () => {
+            expect(result).toStrictEqual({
+              statusCode: 500,
+              body: JSON.stringify({
+                error: "server_error",
+                error_description: "Internal Server Error",
+              }),
+              headers: expectedSecurityHeaders,
+            });
           });
-        });
-      },
-    );
-  });
+          it("logs INVALID_CONFIG", () => {
+            expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+              messageCode: "MOBILE_ASYNC_AUTH_SOURCE_CHECK_INVALID_CONFIG",
+              data: {
+                missingEnvironmentVariables: [envVar],
+              },
+            });
+          });
+        },
+      );
+    });
     describe("With an invalid request that fails schema validation", () => {
       beforeEach(async () => {
         result = await lambdaHandlerConstructor(
