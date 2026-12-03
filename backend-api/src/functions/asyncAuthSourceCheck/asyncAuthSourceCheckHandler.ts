@@ -82,11 +82,12 @@ async function handleGetSessionError({
   if (
     [
       GetSessionError.SESSION_NOT_FOUND,
+      GetSessionError.SESSION_NOT_VALID,
     ].includes(errorData.errorType)
   ) {
     return unauthorizedResponse(
       "invalid_session",
-      "Session does not exist",
+      "Session does not exist or in incorrect state",
     );
   }
 
