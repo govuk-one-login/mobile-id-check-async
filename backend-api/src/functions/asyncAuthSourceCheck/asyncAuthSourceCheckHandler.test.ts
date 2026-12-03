@@ -180,6 +180,37 @@ describe("Async Authoritative Source Check", () => {
         });
       });
     });
+
+    describe("Given failure is due to client error", () => {
+      describe("Given session was not found", () => {
+        beforeEach(async () => {
+          dependencies.getSessionRegistry = () => ({
+            ...mockInertSessionRegistry,
+            getSession: vi.fn().mockResolvedValue(
+              errorResult({
+                errorType: GetSessionError.SESSION_NOT_FOUND,
+              }),
+            ),
+          });
+          result = await lambdaHandlerConstructor(
+            dependencies,
+            validRequest,
+            context,
+          );
+        });
+
+        it("Returns 401 Unauthorized", () => {
+          expect(result).toStrictEqual({
+            statusCode: 401,
+            body: JSON.stringify({
+              error: "invalid_session",
+              error_description: "Session does not exist",
+            }),
+            headers: expectedSecurityHeaders,
+          });
+        });
+      });
+    });
   });
 });
 
