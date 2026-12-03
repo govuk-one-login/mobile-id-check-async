@@ -12,8 +12,13 @@ import { logger } from "../common/logging/logger";
 import { LogMessage } from "../common/logging/LogMessage";
 import { setupLogger } from "../common/logging/setupLogger";
 import { getHeader } from "../common/request/getHeader/getHeader";
+import { GetSessionBiometricTokenIssued } from "../common/session/getOperations/GetSessionBiometricTokenIssued/GetSessionBiometricTokenIssued";
+import { GetSessionFailed } from "../common/session/SessionRegistry/types";
 import { getAuthSourceCheckConfig } from "./authSourceCheckConfig";
-import { IAsyncAuthSourceCheckDependencies } from "./handlerDependencies";
+import {
+  IAsyncAuthSourceCheckDependencies,
+  runtimeDependencies,
+} from "./handlerDependencies";
 import { validateRequestBody } from "./validateRequestBody/validateRequestBody";
 
 export async function lambdaHandlerConstructor(
@@ -28,7 +33,7 @@ export async function lambdaHandlerConstructor(
   if (configResult.isError) {
     return serverErrorResponse;
   }
-  const _ = configResult.value;
+  const config = configResult.value;
 
   const validateRequestBodyResult = validateRequestBody(event.body);
   if (validateRequestBodyResult.isError) {
@@ -39,8 +44,30 @@ export async function lambdaHandlerConstructor(
     return badRequestResponse("invalid_request", errorMessage);
   }
 
+  const requestBody = validateRequestBodyResult.value;
+  const { sessionId } = requestBody;
+
+  const sessionRegistry = dependencies.getSessionRegistry(
+    config.SESSION_TABLE_NAME,
+  );
+  const getSessionResult = await sessionRegistry.getSession(
+    sessionId,
+    new GetSessionBiometricTokenIssued(),
+  );
+
+  if (getSessionResult.isError) {
+    return handleGetSessionError();
+  }
+
   logger.info(LogMessage.AUTH_SOURCE_CHECK_COMPLETED);
   return notImplementedResponse;
 }
 
-export const lambdaHandler = lambdaHandlerConstructor.bind(null);
+export const lambdaHandler = lambdaHandlerConstructor.bind(
+  null,
+  runtimeDependencies,
+);
+
+async function handleGetSessionError(): Promise<APIGatewayProxyResult> {
+  return serverErrorResponse;
+}
