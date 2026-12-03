@@ -7,6 +7,7 @@ import { buildRequest } from "../testUtils/mockRequest";
 import { errorResult, successResult } from "../utils/result";
 import {
   expectedSecurityHeaders,
+  mockGovukSigninJourneyId,
   mockInertSessionRegistry,
   mockSessionId,
   validAuthSourceCheckRequestBody,
@@ -142,6 +143,9 @@ describe("Async Authoritative Source Check", () => {
       it("Logs a completion code", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode: "MOBILE_ASYNC_AUTH_SOURCE_CHECK_COMPLETED",
+          persistentIdentifiers: {
+            govukSigninJourneyId: mockGovukSigninJourneyId,
+          },
         });
       });
 

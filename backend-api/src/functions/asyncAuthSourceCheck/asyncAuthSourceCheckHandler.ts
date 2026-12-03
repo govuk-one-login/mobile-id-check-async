@@ -9,6 +9,7 @@ import {
   serverErrorResponse,
   unauthorizedResponse,
 } from "../common/lambdaResponses";
+import { appendPersistentIdentifiersToLogger } from "../common/logging/helpers/appendPersistentIdentifiersToLogger";
 import { logger } from "../common/logging/logger";
 import { LogMessage } from "../common/logging/LogMessage";
 import { setupLogger } from "../common/logging/setupLogger";
@@ -64,6 +65,12 @@ export async function lambdaHandlerConstructor(
       errorData: getSessionResult.value,
     });
   }
+
+  const sessionAttributes = getSessionResult.value;
+
+  appendPersistentIdentifiersToLogger({
+    govukSigninJourneyId: sessionAttributes.govukSigninJourneyId,
+  });
 
   logger.info(LogMessage.AUTH_SOURCE_CHECK_COMPLETED);
   return notImplementedResponse;
