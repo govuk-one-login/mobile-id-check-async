@@ -1,11 +1,17 @@
 import { APIGatewayProxyResult, Context } from "aws-lambda";
 import "../../../tests/testUtils/matchers";
+import { SessionRegistry } from "../common/session/SessionRegistry/SessionRegistry";
 import { buildLambdaContext } from "../testUtils/mockContext";
 import { buildRequest } from "../testUtils/mockRequest";
+import { successResult } from "../utils/result";
 import {
+  expectedSecurityHeaders,
+  mockInertSessionRegistry,
   mockSessionId,
   validAuthSourceCheckRequestBody,
+  validBiometricTokenIssuedSessionAttributes,
 } from "../testUtils/unitTestData";
+import { IAsyncAuthSourceCheckDependencies } from "./handlerDependencies";
 import { lambdaHandlerConstructor } from "./asyncAuthSourceCheckHandler";
 import {
   vi,
@@ -17,12 +23,20 @@ import {
 } from "vitest";
 
 describe("Async Authoritative Source Check", () => {
+  let dependencies: IAsyncAuthSourceCheckDependencies;
   let context: Context;
   let consoleErrorSpy: MockInstance;
   let consoleInfoSpy: MockInstance;
   let result: APIGatewayProxyResult;
 
   beforeEach(() => {
+    dependencies = {
+      env: {
+        SESSION_TABLE_NAME: "mockTableName",
+      },
+      getSessionRegistry: () => mockAuthSourceCheckSessionRegistrySuccess,
+    };
+
     context = buildLambdaContext();
     consoleErrorSpy = vi.spyOn(console, "error");
     consoleInfoSpy = vi.spyOn(console, "info");
@@ -34,6 +48,7 @@ describe("Async Authoritative Source Check", () => {
 
     beforeEach(async () => {
       result = await lambdaHandlerConstructor(
+        dependencies,
         {
           ...validRequest,
           headers: { "User-Agent": iphoneUserAgent },
@@ -54,9 +69,43 @@ describe("Async Authoritative Source Check", () => {
       });
     });
 
+  describe("Config validation", () => {
+    describe.each(["SESSION_TABLE_NAME"])(
+      "Given %s environment variable is missing",
+      (envVar: string) => {
+        beforeEach(async () => {
+          delete dependencies.env[envVar];
+          result = await lambdaHandlerConstructor(
+            dependencies,
+            validRequest,
+            context,
+          );
+        });
+        it("returns 500 Internal server error", () => {
+          expect(result).toStrictEqual({
+            statusCode: 500,
+            body: JSON.stringify({
+              error: "server_error",
+              error_description: "Internal Server Error",
+            }),
+            headers: expectedSecurityHeaders,
+          });
+        });
+        it("logs INVALID_CONFIG", () => {
+          expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+            messageCode: "MOBILE_ASYNC_AUTH_SOURCE_CHECK_INVALID_CONFIG",
+            data: {
+              missingEnvironmentVariables: [envVar],
+            },
+          });
+        });
+      },
+    );
+  });
     describe("With an invalid request that fails schema validation", () => {
       beforeEach(async () => {
         result = await lambdaHandlerConstructor(
+          dependencies,
           {
             ...invalidPartialRequest,
             headers: { "User-Agent": iphoneUserAgent },
@@ -115,3 +164,12 @@ const invalidPartialRequest = buildRequest({
 const validRequest = buildRequest({
   body: JSON.stringify(validAuthSourceCheckRequestBody),
 });
+
+export const mockAuthSourceCheckSessionRegistrySuccess: SessionRegistry = {
+  ...mockInertSessionRegistry,
+  getSession: vi
+    .fn()
+    .mockResolvedValue(
+      successResult(validBiometricTokenIssuedSessionAttributes),
+    ),
+};
