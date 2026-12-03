@@ -204,10 +204,39 @@ describe("Async Authoritative Source Check", () => {
             statusCode: 401,
             body: JSON.stringify({
               error: "invalid_session",
-              error_description: "Session does not exist",
+              error_description: "Session does not exist or in incorrect state",
             }),
             headers: expectedSecurityHeaders,
           });
+        });
+      });
+    });
+
+    describe("Given the session is invalid", () => {
+      beforeEach(async () => {
+        dependencies.getSessionRegistry = () => ({
+          ...mockInertSessionRegistry,
+          getSession: vi.fn().mockResolvedValue(
+            errorResult({
+              errorType: GetSessionError.SESSION_NOT_VALID,
+            }),
+          ),
+        });
+        result = await lambdaHandlerConstructor(
+          dependencies,
+          validRequest,
+          context,
+        );
+      });
+
+      it("Returns 401 Unauthorized", () => {
+        expect(result).toStrictEqual({
+          statusCode: 401,
+          body: JSON.stringify({
+            error: "invalid_session",
+            error_description: "Session does not exist or in incorrect state",
+          }),
+          headers: expectedSecurityHeaders,
         });
       });
     });
