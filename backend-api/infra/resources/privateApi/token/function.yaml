@@ -9,6 +9,8 @@ Resources:
         skip:
           - id: "CKV_AWS_116"
             comment: "Cannot have a DLQ for a function invoked by an API."
+          - id: "CKV_AWS_173"
+            comment: "Environment variables do not need to be encrypted."
       BuildMethod: esbuild
       BuildProperties:
         Minify: true
@@ -81,6 +83,8 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
             Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       Policies:
         - PolicyName: AsyncTokenFunctionSecretsManagerPolicy
           PolicyDocument:
@@ -93,16 +97,6 @@ Resources:
                   - !Sub
                     - arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:${clientRegistrySecretPath}-??????
                     - clientRegistrySecretPath: !FindInMap [EnvironmentVariables, ClientRegistrySecretPath, !Ref Environment]
-        - PolicyName: AsyncTokenFunctionLoggingPolicy
-          PolicyDocument:
-            Version: "2012-10-17"
-            Statement:
-              - Effect: Allow
-                Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Resource: arn:aws:logs:*:*:*
         - PolicyName: AsyncTokenFunctionKmsPolicy
           PolicyDocument:
             Version: "2012-10-17"
@@ -125,16 +119,6 @@ Resources:
                   - kms:Decrypt
                   - kms:GenerateDataKey
                 Resource: !GetAtt TxMAKMSEncryptionKey.Arn
-        - PolicyName: VpcPolicy
-          PolicyDocument:
-            Version: "2012-10-17"
-            Statement:
-              - Effect: Allow
-                Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Resource: '*'
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary

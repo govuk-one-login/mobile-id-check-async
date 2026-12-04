@@ -2,6 +2,13 @@ AWSTemplateFormatVersion: "2010-09-09"
 Resources:
   ProxyApi:
     Type: AWS::Serverless::Api
+    Metadata:
+      checkov:
+        skip:
+          - id: "CKV_AWS_73"
+            comment: "X-Ray tracing is not required."
+          - id: "CKV_AWS_120"
+            comment: "API Gateway caching is not required."
     Properties:
       Name: !Sub ${AWS::StackName}-proxy-api
       Description: Regional equivalent of the private Api to enable testing from outside AWS

@@ -9,6 +9,8 @@ Resources:
         skip:
           - id: "CKV_AWS_116"
             comment: "Lambda is triggered by vendor-processing queue, which has DLQ attached."
+          - id: "CKV_AWS_173"
+            comment: "Environment variables do not need to be encrypted."
       BuildMethod: esbuild
       BuildProperties:
         Minify: true
@@ -86,27 +88,9 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
             Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       Policies:
-        - PolicyName: AsyncIssueBiometricCredentialLoggingPolicy
-          PolicyDocument:
-            Version: "2012-10-17"
-            Statement:
-              - Effect: Allow
-                Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Resource: arn:aws:logs:*:*:*
-        - PolicyName: VpcPolicy
-          PolicyDocument:
-            Version: "2012-10-17"
-            Statement:
-              - Effect: Allow
-                Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Resource: '*'
         - PolicyName: SQSPolicy
           PolicyDocument:
             Version: "2012-10-17"

@@ -2,6 +2,13 @@ AWSTemplateFormatVersion: "2010-09-09"
 Resources:
   TestResourcesApi:
     Type: AWS::Serverless::Api
+    Metadata:
+      checkov:
+        skip:
+          - id: "CKV_AWS_73"
+            comment: "X-Ray tracing is not required."
+          - id: "CKV_AWS_120"
+            comment: "API Gateway caching is not required."
     Properties:
       AlwaysDeploy: true
       Name: !Sub ${AWS::StackName}-api

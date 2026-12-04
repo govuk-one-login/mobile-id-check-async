@@ -846,6 +846,8 @@ Resources:
         skip:
           - comment: Cannot have a DLQ for a function invoked by an API.
             id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       DeploymentPreference:
         Alarms: !If
@@ -891,31 +893,13 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
       Policies:
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: AsyncAbortSessionFunctionLoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
         - PolicyDocument:
             Statement:
               - Action:
@@ -1253,6 +1237,8 @@ Resources:
         skip:
           - comment: Cannot have a DLQ for a function invoked by an API.
             id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       DeploymentPreference:
         Alarms: !If
@@ -1314,6 +1300,8 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
@@ -1344,16 +1332,6 @@ Resources:
         - PolicyDocument:
             Statement:
               - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: AsyncActiveSessionFunctionLoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
                   - kms:Decrypt
                 Effect: Allow
                 Resource: !GetAtt KMSEncryptionKey.Arn
@@ -1372,16 +1350,6 @@ Resources:
                 Resource: !GetAtt TxMAKMSEncryptionKey.Arn
             Version: "2012-10-17"
           PolicyName: TxmaSQSPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
       RoleName: !Sub ${AWS::StackName}-active-session-lambda
 
   AsyncActiveSessionLogGroup:
@@ -1503,6 +1471,12 @@ Resources:
         Platform: node
         Sourcemap: false
         Target: es2022
+      checkov:
+        skip:
+          - comment: Lambda does not need a DLQ.
+            id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       DeploymentPreference:
         Alarms: !If
@@ -1543,31 +1517,12 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
-      Policies:
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: AsyncAuthSourceCheckFunctionLoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
       RoleName: !Sub ${AWS::StackName}-auth-source-check-lambda
 
   AsyncAuthSourceCheckLogGroup:
@@ -1974,6 +1929,8 @@ Resources:
         skip:
           - comment: Cannot have a DLQ for a function invoked by an API.
             id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       DeploymentPreference:
         Alarms: !If
@@ -2044,31 +2001,13 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
       Policies:
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: AsyncBiometricTokenFunctionLoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
         - PolicyDocument:
             Statement:
               - Action:
@@ -2609,6 +2548,8 @@ Resources:
         skip:
           - comment: Cannot have a DLQ for a function invoked by an API.
             id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       DeploymentPreference:
         Alarms: !If
@@ -2663,6 +2604,8 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
@@ -2693,16 +2636,6 @@ Resources:
         - PolicyDocument:
             Statement:
               - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: AsyncCredentialFunctionLoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
                   - kms:Verify
                 Effect: Allow
                 Resource: !GetAtt KMSSigningKey.Arn
@@ -2722,16 +2655,6 @@ Resources:
                 Resource: !GetAtt TxMAKMSEncryptionKey.Arn
             Version: "2012-10-17"
           PolicyName: AsyncCredentialFunctionSQSPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
       RoleName: !Sub ${AWS::StackName}-credential-lambda
 
   AsyncCredentialLogGroup:
@@ -3225,6 +3148,8 @@ Resources:
         skip:
           - comment: Cannot have a DLQ for a function invoked by an API.
             id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       DeploymentPreference:
         Alarms: !If
@@ -3270,31 +3195,13 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
       Policies:
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: AsyncFinishBiometricSessionFunctionLoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
         - PolicyDocument:
             Statement:
               - Action:
@@ -3785,6 +3692,8 @@ Resources:
         skip:
           - comment: Lambda is triggered by vendor-processing queue, which has DLQ attached.
             id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       DeploymentPreference:
         Alarms: !If
@@ -3899,31 +3808,13 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
       Policies:
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: AsyncIssueBiometricCredentialLoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
         - PolicyDocument:
             Statement:
               - Action:
@@ -4744,6 +4635,8 @@ Resources:
         skip:
           - comment: Cannot have a DLQ for a function invoked by an API.
             id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       DeploymentPreference:
         Alarms: !If
@@ -4794,6 +4687,8 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
@@ -4816,16 +4711,6 @@ Resources:
         - PolicyDocument:
             Statement:
               - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: AsyncTokenFunctionLoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
                   - kms:Sign
                 Effect: Allow
                 Resource: !GetAtt KMSSigningKey.Arn
@@ -4845,16 +4730,6 @@ Resources:
                 Resource: !GetAtt TxMAKMSEncryptionKey.Arn
             Version: "2012-10-17"
           PolicyName: AsyncTokenFunctionSQSPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
       RoleName: !Sub ${AWS::StackName}-token-lambda
 
   AsyncTokenLogGroup:
@@ -5348,6 +5223,8 @@ Resources:
         skip:
           - comment: Cannot have a DLQ for a function invoked by an API.
             id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       DeploymentPreference:
         Alarms: !If
@@ -5394,31 +5271,13 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
       Policies:
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: AsyncTxmaEventFunctionLoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
         - PolicyDocument:
             Statement:
               - Action:
@@ -6048,6 +5907,8 @@ Resources:
         skip:
           - comment: Function is manually triggered locally. No need for a DLQ.
             id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       Description: Convert ID Check public encryption keys to JWKS format and upload to S3
       Environment:
@@ -6082,6 +5943,8 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
       Description: Role of JWKS function
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
@@ -6107,26 +5970,6 @@ Resources:
                   - !GetAtt KMSEncryptionKey.Arn
                   - !GetAtt VerifiableCredentialSigningKey.Arn
           PolicyName: GetPublicKeyPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: LoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
       RoleName: !Sub ${AWS::StackName}-jwks-lambda
 
   JsonWebKeysFunctionLogGroup:
@@ -6431,6 +6274,13 @@ Resources:
 
   PrivateApi:
     Type: AWS::Serverless::Api
+    Metadata:
+      checkov:
+        skip:
+          - comment: X-Ray tracing is not required.
+            id: CKV_AWS_73
+          - comment: API Gateway caching is not required.
+            id: CKV_AWS_120
     Properties:
       AccessLogSetting:
         DestinationArn: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${AsyncPrivateApiAccessLogs}
@@ -6546,6 +6396,13 @@ Resources:
 
   ProxyApi:
     Type: AWS::Serverless::Api
+    Metadata:
+      checkov:
+        skip:
+          - comment: X-Ray tracing is not required.
+            id: CKV_AWS_73
+          - comment: API Gateway caching is not required.
+            id: CKV_AWS_120
     Properties:
       AccessLogSetting:
         DestinationArn: !GetAtt ProxyApiAccessLogs.Arn
@@ -6679,6 +6536,8 @@ Resources:
         skip:
           - comment: Cannot have a DLQ for a function invoked by an API.
             id: CKV_AWS_116
+          - comment: Environment variables do not need to be encrypted.
+            id: CKV_AWS_173
     Properties:
       Environment:
         Variables:
@@ -6730,31 +6589,12 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
-      Policies:
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: !GetAtt ProxyLambdaLogGroup.Arn
-            Version: "2012-10-17"
-          PolicyName: ProxyFunctionLoggingPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
       RoleName: !Sub ${AWS::StackName}-proxy-lambda-role
     Condition: ProxyApiDeployment
 
@@ -6790,6 +6630,13 @@ Resources:
 
   SessionsApi:
     Type: AWS::Serverless::Api
+    Metadata:
+      checkov:
+        skip:
+          - comment: X-Ray tracing is not required.
+            id: CKV_AWS_73
+          - comment: API Gateway caching is not required.
+            id: CKV_AWS_120
     Properties:
       AccessLogSetting:
         DestinationArn: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${SessionsApiAccessLogs}
