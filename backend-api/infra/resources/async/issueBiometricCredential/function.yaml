@@ -50,26 +50,12 @@ Resources:
             - !FindInMap [EnvironmentVariables, ReadIdBaseUrl, !Ref Environment]
       Role: !GetAtt AsyncIssueBiometricCredentialLambdaRole.Arn
       VpcConfig:
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - Fn::ImportValue:
-                !Sub ${SpokeVpcStackName}-ProtectedSubnetIdA
-            - Fn::ImportValue:
-                !Sub ${SpokeVpcStackName}-ProtectedSubnetIdB
-            - Fn::ImportValue:
-                !Sub ${SpokeVpcStackName}-ProtectedSubnetIdC
-          - - Fn::ImportValue:
-                !Sub ${VpcStackName}-ProtectedSubnetIdA
-            - Fn::ImportValue:
-                !Sub ${VpcStackName}-ProtectedSubnetIdB
-            - Fn::ImportValue:
-                !Sub ${VpcStackName}-ProtectedSubnetIdC
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - Fn::ImportValue:
-                !Sub ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - Fn::ImportValue:
-                !Sub ${VpcStackName}-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
       ReservedConcurrentExecutions: !If
       - isDev
       - !Ref AWS::NoValue
