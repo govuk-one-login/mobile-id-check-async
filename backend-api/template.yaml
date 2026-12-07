@@ -66,16 +66,6 @@ Parameters:
     Type: String
     Default: unused
 
-  SpokeVpcStackName:
-    Description: Name of the Spoke VPC Stack
-    Type: String
-    Default: devplatform-spoke-vpc
-
-  VpcStackName:
-    Description: Name of the VPC Stack
-    Type: String
-    Default: devplatform-vpc
-
 Mappings:
   EnvironmentVariables:
     AsyncCredentialReservedConcurrentExecutions:
@@ -430,23 +420,6 @@ Conditions:
       - !Ref PermissionsBoundary
       - none
 
-  UseSpokeVpc: !Or
-    - !Equals
-      - !Ref Environment
-      - dev
-    - !Equals
-      - !Ref Environment
-      - build
-    - !Equals
-      - !Ref Environment
-      - staging
-    - !Equals
-      - !Ref Environment
-      - integration
-    - !Equals
-      - !Ref Environment
-      - production
-
   isDev: !Equals
     - !Ref Environment
     - dev
@@ -521,7 +494,7 @@ Globals:
         POWERTOOLS_SERVICE_NAME: mobile-id-check-async-backend
         SESSION_TABLE_NAME: !Ref SessionsTable
         SIGNING_KEY_ID: !GetAtt KMSSigningKey.Arn
-        TRIGGER_NUMBER: 1
+        TRIGGER_NUMBER: 2
         TXMA_SQS: !GetAtt TxMASqs.QueueUrl
         VENDOR_PROCESSING_SQS: !GetAtt VendorProcessingSqs.QueueUrl
     Layers:
@@ -892,26 +865,12 @@ Resources:
       Handler: asyncAbortSessionHandler.lambdaHandler
       Role: !GetAtt AsyncAbortSessionLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdC
 
   AsyncAbortSessionFunctionPermission:
     Type: AWS::Lambda::Permission
@@ -1329,26 +1288,12 @@ Resources:
       Handler: asyncActiveSessionHandler.lambdaHandler
       Role: !GetAtt AsyncActiveSessionLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ProtectedSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ProtectedSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ProtectedSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-ProtectedSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-ProtectedSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-ProtectedSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdC
 
   AsyncActiveSessionFunctionPermission:
     Type: AWS::Lambda::Permission
@@ -1581,26 +1526,12 @@ Resources:
         - !Ref Environment
       Role: !GetAtt AsyncAuthSourceCheckLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdC
 
   AsyncAuthSourceCheckLambdaRole:
     Type: AWS::IAM::Role
@@ -2087,26 +2018,12 @@ Resources:
       Handler: asyncBiometricTokenHandler.lambdaHandler
       Role: !GetAtt AsyncBiometricTokenLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ProtectedSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ProtectedSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ProtectedSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-ProtectedSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-ProtectedSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-ProtectedSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdC
 
   AsyncBiometricTokenFunctionPermission:
     Type: AWS::Lambda::Permission
@@ -2729,26 +2646,12 @@ Resources:
           - !Ref Environment
       Role: !GetAtt AsyncCredentialLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdC
 
   AsyncCredentialLambdaRole:
     Type: AWS::IAM::Role
@@ -3341,26 +3244,12 @@ Resources:
       Handler: asyncFinishBiometricSessionHandler.lambdaHandler
       Role: !GetAtt AsyncFinishBiometricSessionLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdC
 
   AsyncFinishBiometricSessionFunctionPermission:
     Type: AWS::Lambda::Permission
@@ -3961,26 +3850,12 @@ Resources:
           - !Ref Environment
       Role: !GetAtt AsyncIssueBiometricCredentialLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ProtectedSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ProtectedSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ProtectedSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-ProtectedSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-ProtectedSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-ProtectedSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdC
 
   AsyncIssueBiometricCredentialInvalidSqsEventAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -4902,26 +4777,12 @@ Resources:
           - !Ref Environment
       Role: !GetAtt AsyncTokenLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdC
 
   AsyncTokenLambdaRole:
     Type: AWS::IAM::Role
@@ -5507,26 +5368,12 @@ Resources:
       Handler: asyncTxmaEventHandler.lambdaHandler
       Role: !GetAtt AsyncTxmaEventLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdC
 
   AsyncTxmaEventFunctionPermission:
     Type: AWS::Lambda::Permission
@@ -6217,26 +6064,12 @@ Resources:
         - !Ref Environment
       Role: !GetAtt JsonWebKeysFunctionLambdaRole.Arn
       VpcConfig:
-        SecurityGroupIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdC
+        SecurityGroupIds:
+          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdC
 
   JsonWebKeysFunctionLambdaRole:
     Type: AWS::IAM::Role
@@ -6388,12 +6221,12 @@ Resources:
     Properties:
       ActionsEnabled: true
       AlarmActions:
-        - !Sub arn:aws:sns:${AWS::Region}:${AWS::AccountId}:platform-alarms-sns-warning
+        - !Sub arn:aws:sns:${AWS::Region}:${AWS::AccountId}:platform-alarms-sns-critical
       AlarmDescription: !Sub
-        - 'Alarms when fewer than 20% of journeys started have been issued a biometric token, in 4 of the past 5 5-minute periods with at least 150 journeys started. See runbook: ${RunbookUrl}'
-        - RunbookUrl: !FindInMap
+        - 'Alarms when fewer than 20% of journeys started have been issued a biometric token, in 4 of the past 5 5-minute periods with at least 150 journeys started. See support manual: ${SupportManualUrl}'
+        - SupportManualUrl: !FindInMap
             - StaticVariables
-            - WarningAlarmsRunbook
+            - SupportManual
             - value
       AlarmName: !Sub ${AWS::StackName}-high-threshold-low-document-selection-rate
       ComparisonOperator: LessThanThreshold
@@ -6425,7 +6258,7 @@ Resources:
           Label: errorThreshold
           ReturnData: true
       OKActions:
-        - !Sub arn:aws:sns:${AWS::Region}:${AWS::AccountId}:platform-alarms-sns-warning
+        - !Sub arn:aws:sns:${AWS::Region}:${AWS::AccountId}:platform-alarms-sns-critical
       Threshold: 20
       TreatMissingData: breaching
     Condition: DeployAlarms
@@ -6606,10 +6439,7 @@ Resources:
       Auth:
         ResourcePolicy:
           IntrinsicVpceWhitelist:
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-ExecuteApiGatewayEndpointId
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-ExecuteApiGatewayEndpointId
+            - !ImportValue devplatform-spoke-vpc-ExecuteApiGatewayEndpointId
             - !If
               - IntegrateIpvCore
               - !FindInMap
@@ -6859,20 +6689,10 @@ Resources:
       VpcConfig:
         SecurityGroupIds:
           - !Ref SpokeVpcProxyLambdaSecurityGroup
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${SpokeVpcStackName}-PrivateSubnetIdC
-          - - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdA
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdB
-            - !ImportValue
-              Fn::Sub: ${VpcStackName}-PrivateSubnetIdC
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdC
     Condition: ProxyApiDeployment
 
   ProxyLambdaLogGroup:
@@ -7189,14 +7009,12 @@ Resources:
       GroupDescription: Lambda Security group ruleset.
       GroupName: !Sub ${AWS::StackName}-spoke-vpc-proxy-sg
       SecurityGroupEgress:
-        - CidrIp: !ImportValue
-            Fn::Sub: ${SpokeVpcStackName}-VpcCidr
+        - CidrIp: !ImportValue devplatform-spoke-vpc-VpcCidr
           Description: TCP HTTPS outbound to vpc.
           FromPort: 443
           IpProtocol: tcp
           ToPort: 443
-      VpcId: !ImportValue
-        Fn::Sub: ${SpokeVpcStackName}-VpcId
+      VpcId: !ImportValue devplatform-spoke-vpc-VpcId
     Condition: ProxyApiDeployment
 
   TxMAKMSEncryptionKey:

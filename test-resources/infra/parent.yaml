@@ -21,7 +21,7 @@ Globals:
     Runtime: nodejs22.x
     Environment:
       Variables:
-        TRIGGER_NUMBER: 1
+        TRIGGER_NUMBER: 2
 
 Parameters:
   Environment:
@@ -66,16 +66,6 @@ Parameters:
     Description: Do not update or override. This allows the definition of a resource that is never deployed.
     Type: String
     Default: unused
-
-  SpokeVpcStackName:
-    Description: Name of the Spoke VPC Stack
-    Type: String
-    Default: devplatform-spoke-vpc
-
-  VpcStackName:
-    Description: Name of the VPC Stack
-    Type: String
-    Default: devplatform-vpc
 
 Mappings:
   DefaultReservedConcurrentExecutions:
@@ -150,14 +140,6 @@ Conditions:
   isDev: !Equals
       - !Ref Environment
       - dev
-
-  UseSpokeVpc: !Or
-    - !Equals
-      - !Ref Environment
-      - dev
-    - !Equals
-      - !Ref Environment
-      - build
 
 Resources:
   # CloudFormation requires at least one resource definition per template, so this resource is here to satisfy various

@@ -30,20 +30,10 @@ Resources:
       Handler: proxyHandler.lambdaHandler
       Role: !GetAtt ProxyLambdaRole.Arn
       VpcConfig:
-        SubnetIds: !If
-          - UseSpokeVpc
-          - - Fn::ImportValue:
-                !Sub ${SpokeVpcStackName}-PrivateSubnetIdA
-            - Fn::ImportValue:
-                !Sub ${SpokeVpcStackName}-PrivateSubnetIdB
-            - Fn::ImportValue:
-                !Sub ${SpokeVpcStackName}-PrivateSubnetIdC
-          - - Fn::ImportValue:
-                !Sub ${VpcStackName}-PrivateSubnetIdA
-            - Fn::ImportValue:
-                !Sub ${VpcStackName}-PrivateSubnetIdB
-            - Fn::ImportValue:
-                !Sub ${VpcStackName}-PrivateSubnetIdC
+        SubnetIds:
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdA
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdB
+          - !ImportValue devplatform-spoke-vpc-PrivateSubnetIdC
         SecurityGroupIds:
           - !Ref SpokeVpcProxyLambdaSecurityGroup
     Condition: ProxyApiDeployment
@@ -104,14 +94,12 @@ Resources:
       GroupName: !Sub ${AWS::StackName}-spoke-vpc-proxy-sg
       GroupDescription: Lambda Security group ruleset.
       SecurityGroupEgress:
-        - CidrIp: !ImportValue
-            Fn::Sub: ${SpokeVpcStackName}-VpcCidr
+        - CidrIp: !ImportValue devplatform-spoke-vpc-VpcCidr
           Description: TCP HTTPS outbound to vpc.
           FromPort: 443
           IpProtocol: tcp
           ToPort: 443
-      VpcId:  !ImportValue
-        Fn::Sub: ${SpokeVpcStackName}-VpcId
+      VpcId:  !ImportValue devplatform-spoke-vpc-VpcId
     Condition: ProxyApiDeployment
 
   ProxyLambdaPermission:

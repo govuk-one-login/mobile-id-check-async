@@ -224,7 +224,6 @@ describe("Backend application infrastructure", () => {
         ],
         ["issue-biometric-credential-lambda-not-ready-rate"],
         ["low-threshold-low-document-selection-rate"],
-        ["high-threshold-low-document-selection-rate"],
       ])(
         "The %s alarm is configured to send an event to the warnings SNS topic on Alarm and OK actions",
         (alarmName: string) => {
@@ -352,6 +351,10 @@ describe("Backend application infrastructure", () => {
         },
         {
           name: "low-journey-completion",
+          hasRunbookBeenSignedOff: true,
+        },
+        {
+          name: "high-threshold-low-document-selection-rate",
           hasRunbookBeenSignedOff: true,
         },
       ];
@@ -814,66 +817,23 @@ describe("Backend application infrastructure", () => {
         template.hasResourceProperties("AWS::Serverless::Function", {
           Handler: lambdaHandler,
           VpcConfig: {
-            SubnetIds: {
-              "Fn::If": [
-                "UseSpokeVpc",
-                [
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${SpokeVpcStackName}-PrivateSubnetIdA",
-                    },
-                  },
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${SpokeVpcStackName}-PrivateSubnetIdB",
-                    },
-                  },
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${SpokeVpcStackName}-PrivateSubnetIdC",
-                    },
-                  },
-                ],
-                [
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${VpcStackName}-PrivateSubnetIdA",
-                    },
-                  },
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${VpcStackName}-PrivateSubnetIdB",
-                    },
-                  },
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${VpcStackName}-PrivateSubnetIdC",
-                    },
-                  },
-                ],
-              ],
-            },
-            SecurityGroupIds: {
-              "Fn::If": [
-                "UseSpokeVpc",
-                [
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub":
-                        "${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId",
-                    },
-                  },
-                ],
-                [
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub":
-                        "${VpcStackName}-AWSServicesEndpointSecurityGroupId",
-                    },
-                  },
-                ],
-              ],
-            },
+            SubnetIds: [
+              {
+                "Fn::ImportValue": "devplatform-spoke-vpc-PrivateSubnetIdA",
+              },
+              {
+                "Fn::ImportValue": "devplatform-spoke-vpc-PrivateSubnetIdB",
+              },
+              {
+                "Fn::ImportValue": "devplatform-spoke-vpc-PrivateSubnetIdC",
+              },
+            ],
+            SecurityGroupIds: [
+              {
+                "Fn::ImportValue":
+                  "devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId",
+              },
+            ],
           },
         });
       });
@@ -889,66 +849,23 @@ describe("Backend application infrastructure", () => {
         template.hasResourceProperties("AWS::Serverless::Function", {
           Handler: lambdaHandler,
           VpcConfig: {
-            SubnetIds: {
-              "Fn::If": [
-                "UseSpokeVpc",
-                [
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${SpokeVpcStackName}-ProtectedSubnetIdA",
-                    },
-                  },
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${SpokeVpcStackName}-ProtectedSubnetIdB",
-                    },
-                  },
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${SpokeVpcStackName}-ProtectedSubnetIdC",
-                    },
-                  },
-                ],
-                [
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${VpcStackName}-ProtectedSubnetIdA",
-                    },
-                  },
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${VpcStackName}-ProtectedSubnetIdB",
-                    },
-                  },
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub": "${VpcStackName}-ProtectedSubnetIdC",
-                    },
-                  },
-                ],
-              ],
-            },
-            SecurityGroupIds: {
-              "Fn::If": [
-                "UseSpokeVpc",
-                [
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub":
-                        "${SpokeVpcStackName}-AWSServicesEndpointSecurityGroupId",
-                    },
-                  },
-                ],
-                [
-                  {
-                    "Fn::ImportValue": {
-                      "Fn::Sub":
-                        "${VpcStackName}-AWSServicesEndpointSecurityGroupId",
-                    },
-                  },
-                ],
-              ],
-            },
+            SubnetIds: [
+              {
+                "Fn::ImportValue": "devplatform-spoke-vpc-ProtectedSubnetIdA",
+              },
+              {
+                "Fn::ImportValue": "devplatform-spoke-vpc-ProtectedSubnetIdB",
+              },
+              {
+                "Fn::ImportValue": "devplatform-spoke-vpc-ProtectedSubnetIdC",
+              },
+            ],
+            SecurityGroupIds: [
+              {
+                "Fn::ImportValue":
+                  "devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId",
+              },
+            ],
           },
         });
       });
