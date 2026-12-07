@@ -141,10 +141,10 @@ Mappings:
       production: 80
       staging: 15
     DisableBrpJourney:
-      build: "false"
+      build: "true"
       dev: "true"
-      integration: "false"
-      production: "false"
+      integration: "true"
+      production: "true"
       staging: "true"
     DvlaDrivingLicenceExpiryGracePeriodInDays:
       build: 90

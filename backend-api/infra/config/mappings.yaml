@@ -159,10 +159,10 @@ Mappings:
       production: "false"
     DisableBrpJourney:
       dev: "true"
-      build: "false"
+      build: "true"
       staging: "true"
-      integration: "false"
-      production: "false"
+      integration: "true"
+      production: "true"
 
     # API Configuration
     PrivateApiBurstLimit:
