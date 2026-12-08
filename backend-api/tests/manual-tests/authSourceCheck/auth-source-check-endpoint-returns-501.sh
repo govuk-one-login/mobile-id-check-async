@@ -16,12 +16,8 @@ opt_stack=''
 
 while getopts ":s:t:" opt; do
   case $opt in
-    s)
-      opt_sub=$OPTARG
-      ;;
-    t)
-      opt_stack=$OPTARG
-      ;;
+    s) opt_sub=$OPTARG ;;
+    t) opt_stack=$OPTARG ;;
     :)
       echo "Error: option -$OPTARG requires an argument"
       usage
@@ -34,10 +30,6 @@ while getopts ":s:t:" opt; do
    esac
 done
 
-printf 'Option -sub: %s\n' "$opt_sub"
-printf 'Option -stack: %s\n' "$opt_stack"
-
-
 echo "Auth Source Check - Endpoint manual tests."
 echo "--"
 echo "HTTP POST /async/authSourceCheck should:"
@@ -48,41 +40,38 @@ echo "  2. return body containing 'Not Implemented'"
 BACKEND_STACK_NAME="${opt_stack}-async-backend"
 SUBJECT="${opt_sub}"
 
-
-# Notes
-# -----
-# 1. must use `aws dynamodb` to look up sessionId given sub
-# Example command:
-# aws dynamodb query --table-name phad-async-backend-sessions-table-dev --key-condition-expression "sessionId = :sessionId" --expression-attribute-values '{":sessionId": {"S": "c4097d98-0ec3-4945-ae69-4354a7607e7e"}}'
-# 2. must extract sessionId from the JSON result.  Use jq to do this.
-# Example jq:
-# cat session.json | jq '.Items[] | select(.subjectIdentifier.S == "2c0d0597-d373-42f7-8dda-b09f49ed6249") | .sessionId.S'
-
 echo
 echo "Retrieving DynamoDB session record for sub '${SUBJECT}'"
 
 AWS=$(which aws)
-echo $AWS
+echo "Using 'aws' command at: $AWS"
 
-exit 1
+${AWS} dynamodb scan \
+  --region eu-west-2 \
+  --table-name "${BACKEND_STACK_NAME}-sessions-table-dev" \
+  --filter-expression "subjectIdentifier = :sub" \
+  --projection-expression "sessionId" \
+  --expression-attribute-values "{\":sub\":{\"S\":\"${SUBJECT}\"}}" \
+  > aws.out
 
-cat <<-EOF > $AWS_COMMAND
-${AWS} dynamodb query --table-name ${BACKEND_STACK_NAME}-sessions-table-dev \
-    --key-condition-expression "sessionId = :sessionId" \
-    --expression-attribute-values '{":sessionId": {"S": "c4097d98-0ec3-4945-ae69-4354a7607e7e"}}'
-EOF
+JQ=$(which jq)
+echo "Using 'jq' command at: $JQ"
 
-# Isuse
+CAT="/bin/cat"
+CUT="/usr/bin/cut"
+
+SESSION_ID=$($CAT aws.out | $JQ '.Items[0] | .sessionId.S' | $CUT -d\" -f2)
+
+echo "Found session with ID ${SESSION_ID}"
+
 
 echo
 echo "Running test against ${BACKEND_STACK_NAME}"
 
 SESSIONS_API="https://sessions-${BACKEND_STACK_NAME}.review-b-async.dev.account.gov.uk"
-ENDPOINT_URL="${SESSIONS_API}/async/authSourceCheck"
 
 CURL="/usr/bin/curl"
 EGREP="/usr/bin/grep -E"
-CAT="/bin/cat"
 
 LOGFILE_PREFIX="POST_async_authSourceCheck"
 LOGFILE_SUFFIX="$(date -Iseconds)"
@@ -92,9 +81,27 @@ LOGFILE=$(mktemp "${LOGFILE_PREFIX}"_"${LOGFILE_SUFFIX}".out)
 echo "Logging to ${LOGFILE}"
 echo
 
+# 1. call POST /async/biometricToken
+
+BT_ENDPOINT_URL="${SESSIONS_API}/async/biometricToken"
+REQUEST_BODY="{\"sessionId\": \"${SESSION_ID}\", \"documentType\": \"UK_DRIVING_LICENCE\"}"
+
+CURL_BT_COMMAND="$CURL -iX POST $BT_ENDPOINT_URL -H 'Content-Type: application/json' --data-raw '$REQUEST_BODY'"
+echo "Executing: ${CURL_BT_COMMAND}"
+
+if ! $CURL -iX POST $BT_ENDPOINT_URL -H 'Content-Type: application/json' --data-raw "$REQUEST_BODY" > $LOGFILE 2>&1
+then
+  echo "Failed to curl ${BT_ENDPOINT_URL}"
+  exit 4
+fi
+
+# 2. call POST /async/authSourceCheck
+
+ASC_ENDPOINT_URL="${SESSIONS_API}/async/authSourceCheck"
+
 INPUT_FILE=$(mktemp "${LOGFILE_PREFIX}"_"${LOGFILE_SUFFIX}".in)
 
-cat <<- EOF > $INPUT_FILE
+$CAT <<- EOF >> $INPUT_FILE
 {
   "sessionId": "${SESSION_ID}",
   "userSurname": "DECERQUEIRA",
@@ -108,13 +115,13 @@ cat <<- EOF > $INPUT_FILE
 }
 EOF
 
-CURL_COMMAND="$CURL -iX POST $ENDPOINT_URL -H 'Content-Type: application/json' -d @$INPUT_FILE"
-echo "Executing: ${CURL_COMMAND}"
+CURL_ASC_COMMAND="$CURL -iX POST $ASC_ENDPOINT_URL -H 'Content-Type: application/json' -d @$INPUT_FILE"
+echo "Executing: ${CURL_ASC_COMMAND}"
 echo
 
-if ! $CURL -iX POST $ENDPOINT_URL -H 'Content-Type: application/json' -d @$INPUT_FILE > $LOGFILE 2>&1
+if ! $CURL -iX POST $ASC_ENDPOINT_URL -H 'Content-Type: application/json' -d @$INPUT_FILE > $LOGFILE 2>&1
 then
-  echo "Failed to curl ${ENDPOINT_URL}"
+  echo "Failed to curl ${ASC_ENDPOINT_URL}"
   exit 3
 fi
 
