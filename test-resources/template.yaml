@@ -244,31 +244,13 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
       Policies:
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: LoggingPolicy
         - PolicyDocument:
             Statement:
               - Action:
@@ -372,21 +354,13 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
       Policies:
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: LoggingPolicy
         - PolicyDocument:
             Statement:
               - Action:
@@ -415,16 +389,6 @@ Resources:
                   Fn::Sub: ${BackendStackName}-txma-kms-encryption-key-arn
             Version: "2012-10-17"
           PolicyName: KMSPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
       RoleName: !Sub ${AWS::StackName}-dequeue-events-role
 
   EventsTable:
@@ -591,31 +555,12 @@ Resources:
               Service: lambda.amazonaws.com
         Version: "2012-10-17"
       Description: Execution role for the test sessions handler
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
       PermissionsBoundary: !If
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
-      Policies:
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - ec2:DescribeNetworkInterfaces
-                  - ec2:CreateNetworkInterface
-                  - ec2:DeleteNetworkInterface
-                Effect: Allow
-                Resource: '*'
-            Version: "2012-10-17"
-          PolicyName: VpcPolicy
-        - PolicyDocument:
-            Statement:
-              - Action:
-                  - logs:CreateLogGroup
-                  - logs:CreateLogStream
-                  - logs:PutLogEvents
-                Effect: Allow
-                Resource: arn:aws:logs:*:*:*
-            Version: "2012-10-17"
-          PolicyName: LoggingPolicy
       RoleName: !Sub ${AWS::StackName}-sessions
 
   StsMockApi:
