@@ -1,6 +1,43 @@
 #!/usr/bin/env bash
 set -eu
 
+usage() {
+  echo "Usage: $0 -s <sub> -t <stack-prefix> [-h for help]"
+}
+
+if [[ $# -ne 4 ]]; then
+    usage
+    exit 1
+fi
+
+# Parse command-line options
+opt_sub=''
+opt_stack=''
+
+while getopts ":s:t:" opt; do
+  case $opt in
+    s)
+      opt_sub=$OPTARG
+      ;;
+    t)
+      opt_stack=$OPTARG
+      ;;
+    :)
+      echo "Error: option -$OPTARG requires an argument"
+      usage
+      exit 1
+      ;;
+    \?)
+      echo "Error: invalid option $OPTARG"
+      exit 1
+      ;;
+   esac
+done
+
+printf 'Option -sub: %s\n' "$opt_sub"
+printf 'Option -stack: %s\n' "$opt_stack"
+
+
 echo "Auth Source Check - Endpoint manual tests."
 echo "--"
 echo "HTTP POST /async/authSourceCheck should:"
@@ -8,7 +45,34 @@ echo "- Given a valid, well-formed request body:"
 echo "  1. return status 501"
 echo "  2. return body containing 'Not Implemented'"
 
-BACKEND_STACK_NAME="${1:-mob}-async-backend"
+BACKEND_STACK_NAME="${opt_stack}-async-backend"
+SUBJECT="${opt_sub}"
+
+
+# Notes
+# -----
+# 1. must use `aws dynamodb` to look up sessionId given sub
+# Example command:
+# aws dynamodb query --table-name phad-async-backend-sessions-table-dev --key-condition-expression "sessionId = :sessionId" --expression-attribute-values '{":sessionId": {"S": "c4097d98-0ec3-4945-ae69-4354a7607e7e"}}'
+# 2. must extract sessionId from the JSON result.  Use jq to do this.
+# Example jq:
+# cat session.json | jq '.Items[] | select(.subjectIdentifier.S == "2c0d0597-d373-42f7-8dda-b09f49ed6249") | .sessionId.S'
+
+echo
+echo "Retrieving DynamoDB session record for sub '${SUBJECT}'"
+
+AWS=$(which aws)
+echo $AWS
+
+exit 1
+
+cat <<-EOF > $AWS_COMMAND
+${AWS} dynamodb query --table-name ${BACKEND_STACK_NAME}-sessions-table-dev \
+    --key-condition-expression "sessionId = :sessionId" \
+    --expression-attribute-values '{":sessionId": {"S": "c4097d98-0ec3-4945-ae69-4354a7607e7e"}}'
+EOF
+
+# Isuse
 
 echo
 echo "Running test against ${BACKEND_STACK_NAME}"
@@ -32,7 +96,7 @@ INPUT_FILE=$(mktemp "${LOGFILE_PREFIX}"_"${LOGFILE_SUFFIX}".in)
 
 cat <<- EOF > $INPUT_FILE
 {
-  "sessionId": "fe4b8e97-fe75-4a61-b85e-f0a2c5cea446",
+  "sessionId": "${SESSION_ID}",
   "userSurname": "DECERQUEIRA",
   "userForenames": ["KENNETH"],
   "userDateOfBirth": "1965-07-08",
