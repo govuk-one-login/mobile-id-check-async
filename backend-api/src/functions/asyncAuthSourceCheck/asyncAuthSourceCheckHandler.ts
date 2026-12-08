@@ -81,11 +81,11 @@ export const lambdaHandler = lambdaHandlerConstructor.bind(
   runtimeDependencies,
 );
 
-async function handleGetSessionError({
+function handleGetSessionError({
   errorData,
 }: {
   errorData: GetSessionFailed;
-}): Promise<APIGatewayProxyResult> {
+}): APIGatewayProxyResult {
   if (
     [
       GetSessionError.SESSION_NOT_FOUND,
