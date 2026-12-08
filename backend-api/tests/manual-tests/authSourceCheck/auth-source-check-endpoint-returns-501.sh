@@ -46,12 +46,14 @@ echo "Retrieving DynamoDB session record for sub '${SUBJECT}'"
 AWS=$(which aws)
 echo "Using 'aws' command at: $AWS"
 
-${AWS} dynamodb scan \
+${AWS} dynamodb query \
   --region eu-west-2 \
   --table-name "${BACKEND_STACK_NAME}-sessions-table-dev" \
-  --filter-expression "subjectIdentifier = :sub" \
+  --index-name subjectIdentifier-createdAt-index-v2 \
+  --key-condition-expression "subjectIdentifier = :sub AND createdAt > :createdAt" \
+  --filter-expression "sessionState = :state" \
   --projection-expression "sessionId" \
-  --expression-attribute-values "{\":sub\":{\"S\":\"${SUBJECT}\"}}" \
+  --expression-attribute-values "{\":sub\":{\"S\":\"${SUBJECT}\"}, \":createdAt\": {\"N\": \"0\"}, \":state\": {\"S\": \"ASYNC_AUTH_SESSION_CREATED\"}}" \
   > aws.out
 
 JQ=$(which jq)
