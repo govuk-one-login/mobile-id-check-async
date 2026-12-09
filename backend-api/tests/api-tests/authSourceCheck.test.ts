@@ -1,6 +1,15 @@
 import { AxiosResponse } from "axios";
+import { randomUUID } from "crypto";
 import { SESSIONS_API_INSTANCE } from "./utils/apiInstance";
-import { expectedSecurityHeaders } from "./utils/apiTestData";
+import {
+  expectedSecurityHeaders,
+  generateRandomString,
+} from "./utils/apiTestData";
+import {
+  createSessionForSub,
+  getActiveSessionIdFromSub,
+  issueBiometricToken,
+} from "./utils/apiTestHelpers";
 import { expect, it, describe, beforeAll } from "vitest";
 
 const validAuthSourceCheckRequestBody = {
@@ -48,31 +57,67 @@ describe("POST /async/authSourceCheck", () => {
     });
   });
 
-  describe("Given a request body with all required fields present", () => {
-    let response: AxiosResponse;
+  describe("Given an invalid session", () => {
+    describe("The session doesn't exist", () => {
+      let response: AxiosResponse;
 
-    beforeAll(async () => {
-      response = await SESSIONS_API_INSTANCE.post(
-        "/async/authSourceCheck",
-        validAuthSourceCheckRequestBody,
-      );
-    });
+      beforeAll(async () => {
+        response = await SESSIONS_API_INSTANCE.post("/async/authSourceCheck", {
+          ...validAuthSourceCheckRequestBody,
+          sessionId: randomUUID(), // Not found!
+        });
+      });
 
-    it("Returns a 501 'Not Implemented' status code", async () => {
-      expect(response.status).toBe(501);
-      expect(response.statusText).toBe("Not Implemented");
-    });
-
-    it("Returns a descriptive error message", async () => {
-      expect(response.data).toStrictEqual({
-        error: "Not Implemented",
+      it("Returns 401 Unauthorized response with invalid_session error", () => {
+        expect(response.status).toBe(401);
+        expect(response.statusText).toBe("Unauthorized");
+        expect(response.data).toStrictEqual({
+          error: "invalid_session",
+          error_description: "Session does not exist or in incorrect state",
+        });
+        expect(response.headers).toEqual(
+          expect.objectContaining(expectedSecurityHeaders),
+        );
       });
     });
+  });
 
-    it("Returns a standard security headers", async () => {
-      expect(response.headers).toEqual(
-        expect.objectContaining(expectedSecurityHeaders),
-      );
+  describe("Given a valid session", () => {
+    let sessionId: string;
+    let response: AxiosResponse;
+
+    describe("A request body with all required fields present", () => {
+      beforeAll(async () => {
+        const sub = randomUUID();
+        const govukSigninJourneyId = generateRandomString();
+
+        await createSessionForSub(sub, govukSigninJourneyId);
+        sessionId = await getActiveSessionIdFromSub(sub);
+
+        await issueBiometricToken(sessionId);
+
+        response = await SESSIONS_API_INSTANCE.post("/async/authSourceCheck", {
+          ...validAuthSourceCheckRequestBody,
+          sessionId,
+        });
+      });
+
+      it("Returns a 501 'Not Implemented' status code", async () => {
+        expect(response.status).toBe(501);
+        expect(response.statusText).toBe("Not Implemented");
+      });
+
+      it("Returns a descriptive error message", async () => {
+        expect(response.data).toStrictEqual({
+          error: "Not Implemented",
+        });
+      });
+
+      it("Returns a standard security headers", async () => {
+        expect(response.headers).toEqual(
+          expect.objectContaining(expectedSecurityHeaders),
+        );
+      });
     });
   });
 });

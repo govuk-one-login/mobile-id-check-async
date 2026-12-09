@@ -1513,6 +1513,14 @@ Resources:
         - UsePermissionsBoundary
         - !Ref PermissionsBoundary
         - !Ref AWS::NoValue
+      Policies:
+        - PolicyDocument:
+            Statement:
+              - Action:
+                  - dynamodb:GetItem
+                Effect: Allow
+                Resource: !GetAtt SessionsTable.Arn
+          PolicyName: AsyncAuthSourceCheckFunctionDynamodbPolicy
       RoleName: !Sub ${AWS::StackName}-auth-source-check-lambda
 
   AsyncAuthSourceCheckLogGroup:

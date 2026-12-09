@@ -3,7 +3,6 @@ import { SESSIONS_API_INSTANCE } from "./utils/apiInstance";
 import {
   mockBiometricSessionId,
   expectedSecurityHeaders,
-  mockSessionId,
   generateRandomString,
 } from "./utils/apiTestData";
 import {
