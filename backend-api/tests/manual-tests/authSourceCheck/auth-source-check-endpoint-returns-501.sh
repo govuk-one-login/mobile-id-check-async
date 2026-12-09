@@ -54,6 +54,8 @@ ${AWS} dynamodb query \
   --filter-expression "sessionState = :state" \
   --projection-expression "sessionId" \
   --expression-attribute-values "{\":sub\":{\"S\":\"${SUBJECT}\"}, \":createdAt\": {\"N\": \"0\"}, \":state\": {\"S\": \"ASYNC_AUTH_SESSION_CREATED\"}}" \
+  --no-scan-index-forward \
+  --page-size 1 \
   > aws.out
 
 JQ=$(which jq)
