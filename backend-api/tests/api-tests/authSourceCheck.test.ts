@@ -86,18 +86,16 @@ describe("POST /async/authSourceCheck", () => {
     let sessionId: string;
     let response: AxiosResponse;
 
-    beforeAll(async () => {
-      const sub = randomUUID();
-      const govukSigninJourneyId = generateRandomString();
-
-      await createSessionForSub(sub, govukSigninJourneyId);
-      sessionId = await getActiveSessionIdFromSub(sub);
-
-      await issueBiometricToken(sessionId);
-    });
-
     describe("A request body with all required fields present", () => {
       beforeAll(async () => {
+        const sub = randomUUID();
+        const govukSigninJourneyId = generateRandomString();
+
+        await createSessionForSub(sub, govukSigninJourneyId);
+        sessionId = await getActiveSessionIdFromSub(sub);
+
+        await issueBiometricToken(sessionId);
+
         response = await SESSIONS_API_INSTANCE.post("/async/authSourceCheck", {
           ...validAuthSourceCheckRequestBody,
           sessionId,
