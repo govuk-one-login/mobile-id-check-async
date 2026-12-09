@@ -40,8 +40,19 @@ echo "  2. return body containing 'Not Implemented'"
 BACKEND_STACK_NAME="${opt_stack}-async-backend"
 SUBJECT="${opt_sub}"
 
+# We only want to retrieve sessions created in the last hour.
+BC="/usr/bin/bc"
+DATE="/bin/date"
+
+NOW_EPOCH_SEC="$($DATE +%s)"
+BC_EXPR="${NOW_EPOCH_SEC} - 60*60"
+MIN_CREATED_AT_SEC=$(echo "${BC_EXPR}" | $BC)
+MIN_CREATED_AT_DATE=$($DATE -r "${MIN_CREATED_AT_SEC}")
+
 echo
 echo "Retrieving DynamoDB session record for sub '${SUBJECT}'"
+echo " - filter to only those created since ${MIN_CREATED_AT_DATE}"
+echo
 
 AWS=$(which aws)
 echo "Using 'aws' command at: $AWS"
@@ -53,7 +64,7 @@ ${AWS} dynamodb query \
   --key-condition-expression "subjectIdentifier = :sub AND createdAt > :createdAt" \
   --filter-expression "sessionState = :state" \
   --projection-expression "sessionId" \
-  --expression-attribute-values "{\":sub\":{\"S\":\"${SUBJECT}\"}, \":createdAt\": {\"N\": \"0\"}, \":state\": {\"S\": \"ASYNC_AUTH_SESSION_CREATED\"}}" \
+  --expression-attribute-values "{\":sub\":{\"S\":\"${SUBJECT}\"}, \":createdAt\": {\"N\": \"${MIN_CREATED_AT_SEC}\"}, \":state\": {\"S\": \"ASYNC_AUTH_SESSION_CREATED\"}}" \
   --no-scan-index-forward \
   --page-size 1 \
   > aws.out
@@ -66,9 +77,8 @@ CUT="/usr/bin/cut"
 
 SESSION_ID=$($CAT aws.out | $JQ '.Items[0] | .sessionId.S' | $CUT -d\" -f2)
 
+echo
 echo "Found session with ID ${SESSION_ID}"
-
-
 echo
 echo "Running test against ${BACKEND_STACK_NAME}"
 
