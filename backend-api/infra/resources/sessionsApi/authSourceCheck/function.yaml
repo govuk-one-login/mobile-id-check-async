@@ -40,11 +40,15 @@ Resources:
         Type: !Ref LambdaDeploymentPreference
       VpcConfig:
         SubnetIds:
-          - Fn::ImportValue: devplatform-spoke-vpc-PrivateSubnetIdA
-          - Fn::ImportValue: devplatform-spoke-vpc-PrivateSubnetIdB
-          - Fn::ImportValue: devplatform-spoke-vpc-PrivateSubnetIdC
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-PrivateSubnetIdA
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-PrivateSubnetIdB
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-PrivateSubnetIdC
         SecurityGroupIds:
-          - Fn::ImportValue: devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
       ReservedConcurrentExecutions: !FindInMap
         - EnvironmentVariables
         - AuthSourceCheckReservedConcurrentExecutions
