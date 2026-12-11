@@ -66,6 +66,11 @@ Parameters:
     Type: String
     Default: unused
 
+  VpcStackName:
+    Description: Name of the spoke VPC Stack
+    Type: String
+    Default: devplatform-spoke-vpc
+
 Mappings:
   EnvironmentVariables:
     AsyncCredentialReservedConcurrentExecutions:
