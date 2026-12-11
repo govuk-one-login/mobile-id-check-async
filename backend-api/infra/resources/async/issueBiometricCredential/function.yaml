@@ -51,11 +51,15 @@ Resources:
       Role: !GetAtt AsyncIssueBiometricCredentialLambdaRole.Arn
       VpcConfig:
         SubnetIds:
-          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdA
-          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdB
-          - !ImportValue devplatform-spoke-vpc-ProtectedSubnetIdC
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-ProtectedSubnetIdA
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-ProtectedSubnetIdB
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-ProtectedSubnetIdC
         SecurityGroupIds:
-          - !ImportValue devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
       ReservedConcurrentExecutions: !If
       - isDev
       - !Ref AWS::NoValue
