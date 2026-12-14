@@ -103,9 +103,7 @@ describe("Dequeue Events", () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_INVALID_CONFIG",
-        });
-        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
-          errorMessage: `Missing environment variable: ${envVar}`,
+          errorMessage: `Missing environment variable: ${envVar}`
         });
       });
     });
@@ -125,9 +123,7 @@ describe("Dequeue Events", () => {
 
       expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
         messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_PROCESSED_MESSAGES",
-      });
-      expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
-        processedMessages: [],
+        data: { processedMessages: [] }
       });
       expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
         messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_COMPLETED",
@@ -154,11 +150,7 @@ describe("Dequeue Events", () => {
     it("Returns an error message", () => {
       expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
         messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_FAILURE_PROCESSING_MESSAGE",
-      });
-      expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
         errorMessage: "Mock validation error",
-      });
-      expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
         body: "Invalid body",
       });
     });
@@ -184,19 +176,13 @@ describe("Dequeue Events", () => {
       expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
         messageCode:
           "TEST_RESOURCES_DEQUEUE_EVENTS_FAILURE_WRITING_TO_DATABASE",
-      });
-      expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
         eventName: JSON.parse(passingSQSRecordKnownSessionId.body).event_name,
-      });
-      expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
         sessionId: JSON.parse(passingSQSRecordKnownSessionId.body).user
           .session_id,
       });
       expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
         messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_PROCESSED_MESSAGES",
-      });
-      expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
-        processedMessages: [],
+        data: { processedMessages: [] }
       });
       expect(result).toStrictEqual({
         batchItemFailures: [
@@ -229,8 +215,6 @@ describe("Dequeue Events", () => {
     it("Logs the messageId of messages that failed to be processed", async () => {
       expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
         messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_FAILURE_PROCESSING_MESSAGE",
-      });
-      expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
         errorMessage: `Mock validation error`,
       });
     });
@@ -251,20 +235,22 @@ describe("Dequeue Events", () => {
 
     it("Logs successfully processed messages", async () => {
       expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
-        processedMessages: [
-          {
-            eventName: JSON.parse(passingSQSRecordKnownSessionId.body)
-              .event_name,
-            sessionId: JSON.parse(passingSQSRecordKnownSessionId.body).user
-              .session_id,
-          },
-          {
-            eventName: JSON.parse(passingSQSRecordUnknownSessionId.body)
-              .event_name,
-            sessionId: JSON.parse(passingSQSRecordUnknownSessionId.body).user
-              .session_id,
-          },
-        ],
+        data: {
+          processedMessages: [
+            {
+              eventName: JSON.parse(passingSQSRecordKnownSessionId.body)
+                .event_name,
+              sessionId: JSON.parse(passingSQSRecordKnownSessionId.body).user
+                .session_id,
+            },
+            {
+              eventName: JSON.parse(passingSQSRecordUnknownSessionId.body)
+                .event_name,
+              sessionId: JSON.parse(passingSQSRecordUnknownSessionId.body).user
+                .session_id,
+            },
+          ],
+        }
       });
     });
 
@@ -288,14 +274,17 @@ describe("Dequeue Events", () => {
         );
 
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
-          processedMessages: [
-            {
-              eventName: JSON.parse(passingSQSRecordKnownSessionId.body)
-                .event_name,
-              sessionId: JSON.parse(passingSQSRecordKnownSessionId.body).user
-                .session_id,
-            },
-          ],
+          messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_PROCESSED_MESSAGES",
+          data: {
+            processedMessages: [
+              {
+                eventName: JSON.parse(passingSQSRecordKnownSessionId.body)
+                  .event_name,
+                sessionId: JSON.parse(passingSQSRecordKnownSessionId.body).user
+                  .session_id,
+              },
+            ],
+          }
         });
         expect(result).toEqual({ batchItemFailures: [] });
       });
@@ -329,16 +318,19 @@ describe("Dequeue Events", () => {
           passingSQSRecordUnknownSessionId.body,
         ).user.session_id;
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
-          processedMessages: [
-            {
-              eventName,
-              sessionId,
-            },
-            {
-              eventName: eventNameSessionIdUnknown,
-              sessionId: sessionIdUnknown,
-            },
-          ],
+          messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_PROCESSED_MESSAGES",
+          data: {
+            processedMessages: [
+              {
+                eventName,
+                sessionId,
+              },
+              {
+                eventName: eventNameSessionIdUnknown,
+                sessionId: sessionIdUnknown,
+              },
+            ],
+          }
         });
         expect(result).toEqual({ batchItemFailures: [] });
       });

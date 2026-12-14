@@ -83,8 +83,6 @@ describe("Token Handler", () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_STS_MOCK_INVALID_CONFIG",
-        });
-        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           errorMessage: `No ${envVar}`,
         });
         expect(result.statusCode).toStrictEqual(500);
@@ -108,8 +106,6 @@ describe("Token Handler", () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_STS_MOCK_REQUEST_BODY_INVALID",
-        });
-        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           errorMessage: "Missing request body",
         });
         expect(result.statusCode).toStrictEqual(400);
@@ -150,8 +146,6 @@ describe("Token Handler", () => {
 
           expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
             messageCode: "TEST_RESOURCES_STS_MOCK_REQUEST_BODY_INVALID",
-          });
-          expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
             errorMessage: `Missing ${param}`,
           });
           expect(result.statusCode).toStrictEqual(400);
@@ -189,8 +183,6 @@ describe("Token Handler", () => {
 
           expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
             messageCode: "TEST_RESOURCES_STS_MOCK_REQUEST_BODY_INVALID",
-          });
-          expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
             errorMessage: `Unsupported ${param}`,
           });
           expect(result.statusCode).toStrictEqual(400);
@@ -215,8 +207,6 @@ describe("Token Handler", () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_STS_MOCK_FAILURE_RETRIEVING_SIGNING_KEY",
-        });
-        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           errorMessage: "Some S3 error",
         });
         expect(result.statusCode).toStrictEqual(500);
@@ -240,8 +230,6 @@ describe("Token Handler", () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_STS_MOCK_FAILURE_SIGNING_TOKEN",
-        });
-        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           errorMessage: "Some signing error",
         });
         expect(result.statusCode).toStrictEqual(500);
@@ -265,8 +253,6 @@ describe("Token Handler", () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_STS_MOCK_FAILURE_ENCRYPTING_TOKEN",
-        });
-        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           errorMessage: "Some error encrypting token",
         });
         expect(result.statusCode).toStrictEqual(500);
