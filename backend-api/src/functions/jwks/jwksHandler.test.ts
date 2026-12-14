@@ -1,27 +1,34 @@
-import { Logger } from "../services/logging/logger";
-import { MockLoggingAdapter } from "../services/logging/tests/mockLogger";
-import { buildLambdaContext } from "../testUtils/mockContext";
-import { lambdaHandlerConstructor } from "./jwksHandler";
-import { MessageName, registeredLogs } from "./registeredLogs";
-import { IJwksDependencies } from "./handlerDependencies";
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockInstance,
+  vi,
+} from "vitest";
+import "../../../tests/testUtils/matchers";
+import { logger } from "../common/logging/logger";
 import { buildCloudFormationCustomResourceEvent } from "../testUtils/mockCloudFormationCustomResourceEvent";
-import {
-  MockJwksBuilderErrorResult,
-  MockJwksBuilderSuccessResult,
-} from "./jwksBuilder/tests/mocks";
-import {
-  MockJwksUploaderErrorResult,
-  MockJwksUploaderSuccessResult,
-} from "./jwksUploader/tests/mocks";
+import { buildLambdaContext } from "../testUtils/mockContext";
 import {
   MockCustomResourceEventSenderErrorResult,
   MockCustomResourceEventSenderSuccessResult,
 } from "./customResourceEventSender/tests/mocks";
-import { expect, it, describe, beforeEach } from "vitest";
+import { IJwksDependencies } from "./handlerDependencies";
+import {
+  MockJwksBuilderErrorResult,
+  MockJwksBuilderSuccessResult,
+} from "./jwksBuilder/tests/mocks";
+import { lambdaHandlerConstructor } from "./jwksHandler";
+import {
+  MockJwksUploaderErrorResult,
+  MockJwksUploaderSuccessResult,
+} from "./jwksUploader/tests/mocks";
 
 describe("Json Web Keys", () => {
-  let mockLogger: MockLoggingAdapter<MessageName>;
   let dependencies: IJwksDependencies;
+  let consoleInfoSpy: MockInstance;
+  let consoleErrorSpy: MockInstance;
   let mockCustomResourceEventSender: MockCustomResourceEventSenderSuccessResult;
 
   const env = {
@@ -33,21 +40,50 @@ describe("Json Web Keys", () => {
   };
 
   beforeEach(() => {
-    mockLogger = new MockLoggingAdapter();
     mockCustomResourceEventSender =
       new MockCustomResourceEventSenderSuccessResult();
     dependencies = {
-      env,
-      logger: () => new Logger(mockLogger, registeredLogs),
+      env: { ...env },
       jwksBuilder: () => new MockJwksBuilderSuccessResult(),
       jwksUploader: () => new MockJwksUploaderSuccessResult(),
       customResourceResultSender: () => mockCustomResourceEventSender,
     };
+    consoleInfoSpy = vi.spyOn(console, "info");
+    consoleErrorSpy = vi.spyOn(console, "error");
+  });
+
+  describe("On every invocation", () => {
+    beforeEach(async () => {
+      await lambdaHandlerConstructor(
+        dependencies,
+        buildCloudFormationCustomResourceEvent(),
+        buildLambdaContext(),
+      );
+    });
+    it("Adds context, version and user agent to log attributes and logs STARTED message", () => {
+      expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
+        messageCode: "MOBILE_ASYNC_JWKS_STARTED",
+        functionVersion: "1",
+        function_arn: "arn:12345", // example field to verify that context has been added
+        userAgent: { userAgentHeader: "", deviceType: "unknown" },
+      });
+    });
+    it("Clears pre-existing log attributes", async () => {
+      logger.appendKeys({ testKey: "testValue" });
+      await lambdaHandlerConstructor(
+        dependencies,
+        buildCloudFormationCustomResourceEvent(),
+        buildLambdaContext(),
+      );
+      expect(consoleInfoSpy).not.toHaveBeenCalledWithLogFields({
+        testKey: "testValue",
+      });
+    });
   });
 
   describe("Environment variable validation", () => {
     describe.each(Object.keys(env))("Given %s is missing", (envVar: string) => {
-      it("Logs ENVIRONMENT_VARIABLE_MISSING and sends a 'FAILED' custom resource result", async () => {
+      it("Logs JWKS_INVALID_CONFIG and sends a 'FAILED' custom resource result", async () => {
         dependencies.env = JSON.parse(JSON.stringify(env));
         delete dependencies.env[envVar];
 
@@ -57,11 +93,11 @@ describe("Json Web Keys", () => {
           buildLambdaContext(),
         );
 
-        expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-          "ENVIRONMENT_VARIABLE_MISSING",
-        );
-        expect(mockLogger.getLogMessages()[1].data).toStrictEqual({
-          errorMessage: `No ${envVar}`,
+        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+          messageCode: "MOBILE_ASYNC_JWKS_INVALID_CONFIG",
+          data: {
+            missingEnvironmentVariables: [envVar],
+          },
         });
         expect(mockCustomResourceEventSender.getResult()[0].result).toBe(
           "FAILED",
@@ -69,7 +105,7 @@ describe("Json Web Keys", () => {
         expect(result).toStrictEqual(undefined);
       });
 
-      it("Logs ERROR_SENDING_CUSTOM_RESOURCE_EVENT when the custom resource result fails to send", async () => {
+      it("Logs JWKS_ERROR_SENDING_FAILED_EVENT when the custom resource result fails to send", async () => {
         dependencies.env = JSON.parse(JSON.stringify(env));
         delete dependencies.env[envVar];
         dependencies.customResourceResultSender = () =>
@@ -81,12 +117,6 @@ describe("Json Web Keys", () => {
           buildLambdaContext(),
         );
 
-        expect(mockLogger.getLogMessages()[2].logMessage.message).toBe(
-          "ERROR_SENDING_CUSTOM_RESOURCE_EVENT",
-        );
-        expect(mockLogger.getLogMessages()[2].data).toStrictEqual({
-          errorMessage: "Error sending Custom Resource event",
-        });
         expect(result).toStrictEqual(undefined);
       });
     });
@@ -105,7 +135,7 @@ describe("Json Web Keys", () => {
         expect(result).toStrictEqual(undefined);
       });
 
-      it("Logs ERROR_SENDING_CUSTOM_RESOURCE_EVENT when the custom resource result fails to send", async () => {
+      it("Logs JWKS_ERROR_SENDING_SUCCESS_EVENT when the custom resource result fails to send", async () => {
         dependencies.customResourceResultSender = () =>
           new MockCustomResourceEventSenderErrorResult();
 
@@ -115,11 +145,11 @@ describe("Json Web Keys", () => {
           buildLambdaContext(),
         );
 
-        expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-          "ERROR_SENDING_CUSTOM_RESOURCE_EVENT",
-        );
-        expect(mockLogger.getLogMessages()[1].data).toStrictEqual({
-          errorMessage: "Error sending Custom Resource event",
+        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+          messageCode: "MOBILE_ASYNC_JWKS_ERROR_SENDING_SUCCESS_EVENT",
+          data: {
+            errorMessage: "Error sending Custom Resource event",
+          },
         });
         expect(result).toStrictEqual(undefined);
       });
@@ -127,7 +157,7 @@ describe("Json Web Keys", () => {
 
     describe("JWKS Builder", () => {
       describe("Given that building the JWKS fails", () => {
-        it("Logs SERVER_ERROR and sends a 'FAILED' custom resource result", async () => {
+        it("Logs JWKS_ERROR_BUILDING_JWKS and sends a 'FAILED' custom resource result", async () => {
           dependencies.jwksBuilder = () => new MockJwksBuilderErrorResult();
 
           const result = await lambdaHandlerConstructor(
@@ -136,11 +166,11 @@ describe("Json Web Keys", () => {
             buildLambdaContext(),
           );
 
-          expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-            "INTERNAL_SERVER_ERROR",
-          );
-          expect(mockLogger.getLogMessages()[1].data).toStrictEqual({
-            errorMessage: "Error formatting public key as JWK",
+          expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+            messageCode: "MOBILE_ASYNC_JWKS_ERROR_BUILDING_JWKS",
+            data: {
+              errorMessage: "Error formatting public key as JWK",
+            },
           });
           expect(mockCustomResourceEventSender.getResult()[0].result).toBe(
             "FAILED",
@@ -148,7 +178,7 @@ describe("Json Web Keys", () => {
           expect(result).toStrictEqual(undefined);
         });
 
-        it("Logs ERROR_SENDING_CUSTOM_RESOURCE_EVENT when the custom resource result fails to send", async () => {
+        it("Logs JWKS_ERROR_SENDING_FAILED_EVENT when the custom resource result fails to send", async () => {
           dependencies.customResourceResultSender = () =>
             new MockCustomResourceEventSenderErrorResult();
           dependencies.jwksBuilder = () => new MockJwksBuilderErrorResult();
@@ -159,11 +189,11 @@ describe("Json Web Keys", () => {
             buildLambdaContext(),
           );
 
-          expect(mockLogger.getLogMessages()[2].logMessage.message).toBe(
-            "ERROR_SENDING_CUSTOM_RESOURCE_EVENT",
-          );
-          expect(mockLogger.getLogMessages()[2].data).toStrictEqual({
-            errorMessage: "Error sending Custom Resource event",
+          expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+            messageCode: "MOBILE_ASYNC_JWKS_ERROR_SENDING_FAILED_EVENT",
+            data: {
+              errorMessage: "Error sending Custom Resource event",
+            },
           });
           expect(result).toStrictEqual(undefined);
         });
@@ -172,7 +202,7 @@ describe("Json Web Keys", () => {
 
     describe("JWKS Uploader", () => {
       describe("Given that uploading the JWKS fails", () => {
-        it("Logs SERVER_ERROR and send a 'FAILED' custom resource result", async () => {
+        it("Logs JWKS_ERROR_UPLOADING_JWKS and send a 'FAILED' custom resource result", async () => {
           dependencies.jwksUploader = () => new MockJwksUploaderErrorResult();
 
           const result = await lambdaHandlerConstructor(
@@ -181,11 +211,11 @@ describe("Json Web Keys", () => {
             buildLambdaContext(),
           );
 
-          expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-            "INTERNAL_SERVER_ERROR",
-          );
-          expect(mockLogger.getLogMessages()[1].data).toStrictEqual({
-            errorMessage: "Error uploading file to S3",
+          expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+            messageCode: "MOBILE_ASYNC_JWKS_ERROR_UPLOADING_JWKS",
+            data: {
+              errorMessage: "Error uploading file to S3",
+            },
           });
           expect(mockCustomResourceEventSender.getResult()[0].result).toBe(
             "FAILED",
@@ -193,7 +223,7 @@ describe("Json Web Keys", () => {
           expect(result).toStrictEqual(undefined);
         });
 
-        it("Logs ERROR_SENDING_CUSTOM_RESOURCE_EVENT when the custom resource result fails to send", async () => {
+        it("Logs JWKS_ERROR_SENDING_FAILED_EVENT when the custom resource result fails to send", async () => {
           dependencies.customResourceResultSender = () =>
             new MockCustomResourceEventSenderErrorResult();
           dependencies.jwksUploader = () => new MockJwksUploaderErrorResult();
@@ -204,11 +234,11 @@ describe("Json Web Keys", () => {
             buildLambdaContext(),
           );
 
-          expect(mockLogger.getLogMessages()[2].logMessage.message).toBe(
-            "ERROR_SENDING_CUSTOM_RESOURCE_EVENT",
-          );
-          expect(mockLogger.getLogMessages()[2].data).toStrictEqual({
-            errorMessage: "Error sending Custom Resource event",
+          expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+            messageCode: "MOBILE_ASYNC_JWKS_ERROR_SENDING_FAILED_EVENT",
+            data: {
+              errorMessage: "Error sending Custom Resource event",
+            },
           });
           expect(result).toStrictEqual(undefined);
         });
@@ -230,7 +260,7 @@ describe("Json Web Keys", () => {
       expect(result).toStrictEqual(undefined);
     });
 
-    it("Logs ERROR_SENDING_CUSTOM_RESOURCE_EVENT when the custom resource result fails to send", async () => {
+    it("Logs JWKS_ERROR_SENDING_SUCCESS_EVENT when the custom resource result fails to send", async () => {
       dependencies.customResourceResultSender = () =>
         new MockCustomResourceEventSenderErrorResult();
 
@@ -240,11 +270,11 @@ describe("Json Web Keys", () => {
         buildLambdaContext(),
       );
 
-      expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-        "ERROR_SENDING_CUSTOM_RESOURCE_EVENT",
-      );
-      expect(mockLogger.getLogMessages()[1].data).toStrictEqual({
-        errorMessage: "Error sending Custom Resource event",
+      expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+        messageCode: "MOBILE_ASYNC_JWKS_ERROR_SENDING_SUCCESS_EVENT",
+        data: {
+          errorMessage: "Error sending Custom Resource event",
+        },
       });
       expect(result).toStrictEqual(undefined);
     });

@@ -42,6 +42,7 @@ const toHaveBeenCalledWithLogFields = (
   logFields: Record<string, unknown>,
 ) => {
   const messages = consoleSpy.mock.calls.map((args) => args[0]);
+  console.log("<<<<< LOGS >>>>>", messages);
   const pass = messages.some((message) => {
     const messageAsObject = JSON.parse(message);
     return isSubsetOf(logFields, messageAsObject);

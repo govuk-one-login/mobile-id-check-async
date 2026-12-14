@@ -4,8 +4,8 @@ import {
   MissingEnvVarError,
 } from "../common/config/environment";
 import { Result } from "../utils/result";
-import { Logger } from "../services/logging/logger";
-import { MessageName } from "./registeredLogs";
+import { logger } from "../common/logging/logger";
+import { LogMessage } from "../common/logging/LogMessage";
 
 const REQUIRED_ENVIRONMENT_VARIABLES = [
   "ENCRYPTION_KEY_ID",
@@ -20,15 +20,14 @@ export type JwksConfig = Config<
 
 export function getJwksConfig(
   env: NodeJS.ProcessEnv,
-  logger: Logger<MessageName>,
 ): Result<JwksConfig, MissingEnvVarError> {
   const envVarsResult = getRequiredEnvironmentVariables(
     env,
     REQUIRED_ENVIRONMENT_VARIABLES,
   );
   if (envVarsResult.isError) {
-    logger.log("ENVIRONMENT_VARIABLE_MISSING", {
-      errorMessage: `No ${envVarsResult.value.missingEnvVars.join(",")}`,
+    logger.error(LogMessage.JWKS_INVALID_CONFIG, {
+      data: { missingEnvironmentVariables: envVarsResult.value.missingEnvVars },
     });
   }
   return envVarsResult;
