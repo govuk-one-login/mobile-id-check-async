@@ -111,7 +111,7 @@ describe("Dequeue credential result", () => {
     it("Logs COMPLETED", () => {
       expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
         messageCode: "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_COMPLETED",
-        batchItemFailures: [],
+        data: { batchItemFailures: [] }
       });
     });
 
@@ -156,9 +156,11 @@ describe("Dequeue credential result", () => {
         it("Logs COMPLETED", () => {
           expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
             messageCode: "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_COMPLETED",
-            batchItemFailures: [
-              { itemIdentifier: "c2098377-619a-449f-b2b4-254b6c41aff4" },
-            ],
+            data: {
+              batchItemFailures: [
+                { itemIdentifier: "c2098377-619a-449f-b2b4-254b6c41aff4" },
+              ],
+            }
           });
         });
 
@@ -183,17 +185,19 @@ describe("Dequeue credential result", () => {
           expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
             messageCode:
               "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_DEQUEUE_MESSAGE_SUCCESS",
-            processedMessage: {
-              sub: "mockSub",
-              sentTimestamp: "mockSentTimestamp",
-            },
+            data: {
+              processedMessage: {
+                sub: "mockSub",
+                sentTimestamp: "mockSentTimestamp",
+              },
+            }
           });
         });
 
         it("Logs COMPLETED", () => {
           expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
             messageCode: "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_COMPLETED",
-            batchItemFailures: [],
+            data: { batchItemFailures: [] }
           });
         });
 
@@ -226,17 +230,21 @@ describe("Dequeue credential result", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode:
             "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_DEQUEUE_MESSAGE_SUCCESS",
-          processedMessage: {
-            sub: "mockSub",
-            sentTimestamp: "mockSentTimestamp",
-          },
+          data: {
+            processedMessage: {
+              sub: "mockSub",
+              sentTimestamp: "mockSentTimestamp",
+            }
+          }
         });
       });
 
       it("Logs COMPLETED", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_COMPLETED",
-          batchItemFailures: [],
+          data: {
+            batchItemFailures: []
+          }
         });
       });
 
@@ -264,10 +272,12 @@ describe("Dequeue credential result", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode:
             "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_DEQUEUE_MESSAGE_SUCCESS",
-          processedMessage: {
-            sub: "mockSub",
-            sentTimestamp: "mockSentTimestamp",
-          },
+          data: {
+            processedMessage: {
+              sub: "mockSub",
+              sentTimestamp: "mockSentTimestamp",
+            }
+          }
         });
       });
 
@@ -275,17 +285,19 @@ describe("Dequeue credential result", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode:
             "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_DEQUEUE_MESSAGE_SUCCESS",
-          processedMessage: {
-            sub: "mockSub",
-            sentTimestamp: "mockSentTimestamp2",
-          },
+          data: {
+            processedMessage: {
+              sub: "mockSub",
+              sentTimestamp: "mockSentTimestamp2",
+            }
+          }
         });
       });
 
       it("Logs COMPLETED", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_COMPLETED",
-          batchItemFailures: [],
+          data: { batchItemFailures: [] }
         });
       });
 
