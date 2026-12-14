@@ -2,10 +2,10 @@
 set -eu
 
 usage() {
-  echo "Usage: $0 -s <sub> -t <stack-prefix> [-h for help]"
+  echo "Usage: $0 -s <sub> -t <stack-prefix> -e <env> [-h for help]"
 }
 
-if [[ $# -ne 4 ]]; then
+if [[ $# -ne 6 ]]; then
     usage
     exit 1
 fi
@@ -13,11 +13,13 @@ fi
 # Parse command-line options
 opt_sub=''
 opt_stack=''
+opt_env=''
 
-while getopts ":s:t:" opt; do
+while getopts ":s:t:e:" opt; do
   case $opt in
     s) opt_sub=$OPTARG ;;
     t) opt_stack=$OPTARG ;;
+    e) opt_env=$OPTARG ;;
     :)
       echo "Error: option -$OPTARG requires an argument"
       usage
@@ -39,6 +41,7 @@ echo "  2. return body containing 'Not Implemented'"
 
 BACKEND_STACK_NAME="${opt_stack}-async-backend"
 SUBJECT="${opt_sub}"
+ENV="${opt_env}"
 
 # We only want to retrieve sessions created in the last hour.
 BC="/usr/bin/bc"
@@ -59,7 +62,7 @@ echo "Using 'aws' command at: $AWS"
 
 ${AWS} dynamodb query \
   --region eu-west-2 \
-  --table-name "${BACKEND_STACK_NAME}-sessions-table-dev" \
+  --table-name "${BACKEND_STACK_NAME}-sessions-table-${ENV}" \
   --index-name subjectIdentifier-createdAt-index-v2 \
   --key-condition-expression "subjectIdentifier = :sub AND createdAt > :createdAt" \
   --filter-expression "sessionState = :state" \
@@ -80,9 +83,16 @@ SESSION_ID=$($CAT aws.out | $JQ '.Items[0] | .sessionId.S' | $CUT -d\" -f2)
 echo
 echo "Found session with ID ${SESSION_ID}"
 echo
-echo "Running test against ${BACKEND_STACK_NAME}"
+echo "Running test against ${BACKEND_STACK_NAME} in ${ENV}"
 
-SESSIONS_API="https://sessions-${BACKEND_STACK_NAME}.review-b-async.dev.account.gov.uk"
+SESSIONS_SUFFIX=
+
+if [[ "$ENV" == "dev" ]]
+then
+  SESSIONS_SUFFIX="-${BACKEND_STACK_NAME}"
+fi
+
+SESSIONS_API="https://sessions${SESSIONS_SUFFIX}.review-b-async.${ENV}.account.gov.uk"
 
 CURL="/usr/bin/curl"
 EGREP="/usr/bin/grep -E"
