@@ -472,6 +472,22 @@ export class LogMessage implements LogAttributes {
     "MOBILE_ASYNC_PROXY_STARTED",
     "Lambda handler processing has started.",
   );
+  static readonly PROXY_INVALID_CONFIG = new LogMessage(
+    "MOBILE_ASYNC_PROXY_INVALID_CONFIG",
+    "One or more required environment variables were missing or invalid.",
+  );
+  static readonly PROXY_UNEXPECTED_PATH = new LogMessage(
+    "MOBILE_ASYNC_PROXY_UNEXPECTED_PATH",
+    "The incoming request path is not valid.",
+  );
+  static readonly PROXY_UNEXPECTED_HTTP_METHOD = new LogMessage(
+    "MOBILE_ASYNC_PROXY_UNEXPECTED_HTTP_METHOD",
+    "The incoming request HTTP method is not valid.",
+  );
+  static readonly PROXY_REQUEST_ERROR = new LogMessage(
+    "MOBILE_ASYNC_PROXY_REQUEST_ERROR",
+    "Unexpected error while making proxy request.",
+  );
   static readonly PROXY_COMPLETED = new LogMessage(
     "MOBILE_ASYNC_PROXY_COMPLETED",
     "Lambda handler processing has completed successfully.",
