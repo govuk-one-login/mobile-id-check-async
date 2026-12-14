@@ -819,19 +819,27 @@ describe("Backend application infrastructure", () => {
           VpcConfig: {
             SubnetIds: [
               {
-                "Fn::ImportValue": "devplatform-spoke-vpc-PrivateSubnetIdA",
+                "Fn::ImportValue": {
+                  "Fn::Sub": "${VpcStackName}-PrivateSubnetIdA",
+                },
               },
               {
-                "Fn::ImportValue": "devplatform-spoke-vpc-PrivateSubnetIdB",
+                "Fn::ImportValue": {
+                  "Fn::Sub": "${VpcStackName}-PrivateSubnetIdB",
+                },
               },
               {
-                "Fn::ImportValue": "devplatform-spoke-vpc-PrivateSubnetIdC",
+                "Fn::ImportValue": {
+                  "Fn::Sub": "${VpcStackName}-PrivateSubnetIdC",
+                },
               },
             ],
             SecurityGroupIds: [
               {
-                "Fn::ImportValue":
-                  "devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId",
+                "Fn::ImportValue": {
+                  "Fn::Sub":
+                    "${VpcStackName}-AWSServicesEndpointSecurityGroupId",
+                },
               },
             ],
           },
@@ -851,19 +859,27 @@ describe("Backend application infrastructure", () => {
           VpcConfig: {
             SubnetIds: [
               {
-                "Fn::ImportValue": "devplatform-spoke-vpc-ProtectedSubnetIdA",
+                "Fn::ImportValue": {
+                  "Fn::Sub": "${VpcStackName}-ProtectedSubnetIdA",
+                },
               },
               {
-                "Fn::ImportValue": "devplatform-spoke-vpc-ProtectedSubnetIdB",
+                "Fn::ImportValue": {
+                  "Fn::Sub": "${VpcStackName}-ProtectedSubnetIdB",
+                },
               },
               {
-                "Fn::ImportValue": "devplatform-spoke-vpc-ProtectedSubnetIdC",
+                "Fn::ImportValue": {
+                  "Fn::Sub": "${VpcStackName}-ProtectedSubnetIdC",
+                },
               },
             ],
             SecurityGroupIds: [
               {
-                "Fn::ImportValue":
-                  "devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId",
+                "Fn::ImportValue": {
+                  "Fn::Sub":
+                    "${VpcStackName}-AWSServicesEndpointSecurityGroupId",
+                },
               },
             ],
           },

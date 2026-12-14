@@ -55,11 +55,15 @@ Resources:
           KEY_STORAGE_BUCKET_NAME: !Ref JwksBucket
       VpcConfig:
         SubnetIds:
-          - Fn::ImportValue: devplatform-spoke-vpc-ProtectedSubnetIdA
-          - Fn::ImportValue: devplatform-spoke-vpc-ProtectedSubnetIdB
-          - Fn::ImportValue: devplatform-spoke-vpc-ProtectedSubnetIdC
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-ProtectedSubnetIdA
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-ProtectedSubnetIdB
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-ProtectedSubnetIdC
         SecurityGroupIds:
-          - Fn::ImportValue: devplatform-spoke-vpc-AWSServicesEndpointSecurityGroupId
+          - !ImportValue
+            Fn::Sub: ${VpcStackName}-AWSServicesEndpointSecurityGroupId
 
   TokenFunctionPermission:
     Type: AWS::Lambda::Permission
