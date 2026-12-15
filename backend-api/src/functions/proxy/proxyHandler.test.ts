@@ -37,7 +37,6 @@ describe("Mock Proxy", () => {
   beforeEach(() => {
     consoleInfoSpy = vi.spyOn(console, "info");
     consoleErrorSpy = vi.spyOn(console, "error");
-    request = buildRequest();
     context = buildLambdaContext();
     dependencies = {
       env,
@@ -76,7 +75,7 @@ describe("Mock Proxy", () => {
         delete dependencies.env[envVar];
         const result = await lambdaHandlerConstructor(
           dependencies,
-          request,
+          validRequest,
           buildLambdaContext(),
         );
 
