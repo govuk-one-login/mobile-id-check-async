@@ -103,7 +103,7 @@ describe("Dequeue Events", () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_INVALID_CONFIG",
-          errorMessage: `Missing environment variable: ${envVar}`
+          errorMessage: `Missing environment variable: ${envVar}`,
         });
       });
     });
@@ -123,7 +123,7 @@ describe("Dequeue Events", () => {
 
       expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
         messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_PROCESSED_MESSAGES",
-        data: { processedMessages: [] }
+        data: { processedMessages: [] },
       });
       expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
         messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_COMPLETED",
@@ -182,7 +182,7 @@ describe("Dequeue Events", () => {
       });
       expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
         messageCode: "TEST_RESOURCES_DEQUEUE_EVENTS_PROCESSED_MESSAGES",
-        data: { processedMessages: [] }
+        data: { processedMessages: [] },
       });
       expect(result).toStrictEqual({
         batchItemFailures: [
@@ -250,7 +250,7 @@ describe("Dequeue Events", () => {
                 .session_id,
             },
           ],
-        }
+        },
       });
     });
 
@@ -284,7 +284,7 @@ describe("Dequeue Events", () => {
                   .session_id,
               },
             ],
-          }
+          },
         });
         expect(result).toEqual({ batchItemFailures: [] });
       });
@@ -330,7 +330,7 @@ describe("Dequeue Events", () => {
                 sessionId: sessionIdUnknown,
               },
             ],
-          }
+          },
         });
         expect(result).toEqual({ batchItemFailures: [] });
       });
