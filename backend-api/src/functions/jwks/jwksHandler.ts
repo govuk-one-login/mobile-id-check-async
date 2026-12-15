@@ -19,7 +19,7 @@ export async function lambdaHandlerConstructor(
     const sendEventResult = await resultSender.sendEvent("SUCCESS");
     if (sendEventResult.isError) {
       logger.error(LogMessage.JWKS_ERROR_SENDING_SUCCESS_EVENT, {
-        data: { errorMessage: sendEventResult.value.errorMessage },
+        errorMessage: sendEventResult.value.errorMessage,
       });
     }
     return;
@@ -31,7 +31,7 @@ export async function lambdaHandlerConstructor(
     const sendEventResult = await resultSender.sendEvent("FAILED");
     if (sendEventResult.isError) {
       logger.error(LogMessage.JWKS_ERROR_SENDING_FAILED_EVENT, {
-        data: { errorMessage: sendEventResult.value.errorMessage },
+        errorMessage: sendEventResult.value.errorMessage,
       });
     }
     return;
@@ -48,12 +48,12 @@ export async function lambdaHandlerConstructor(
   const jwksBuilderResult = await jwksBuilder.buildJwks();
   if (jwksBuilderResult.isError) {
     logger.error(LogMessage.JWKS_ERROR_BUILDING_JWKS, {
-      data: { errorMessage: jwksBuilderResult.value.errorMessage },
+      errorMessage: jwksBuilderResult.value.errorMessage,
     });
     const sendEventResult = await resultSender.sendEvent("FAILED");
     if (sendEventResult.isError) {
       logger.error(LogMessage.JWKS_ERROR_SENDING_FAILED_EVENT, {
-        data: { errorMessage: sendEventResult.value.errorMessage },
+        errorMessage: sendEventResult.value.errorMessage,
       });
     }
     return;
@@ -68,12 +68,12 @@ export async function lambdaHandlerConstructor(
   );
   if (jwksUploaderResult.isError) {
     logger.error(LogMessage.JWKS_ERROR_UPLOADING_JWKS, {
-      data: { errorMessage: jwksUploaderResult.value.errorMessage },
+      errorMessage: jwksUploaderResult.value.errorMessage,
     });
     const sendEventResult = await resultSender.sendEvent("FAILED");
     if (sendEventResult.isError) {
       logger.error(LogMessage.JWKS_ERROR_SENDING_FAILED_EVENT, {
-        data: { errorMessage: sendEventResult.value.errorMessage },
+        errorMessage: sendEventResult.value.errorMessage,
       });
     }
     return;
@@ -82,7 +82,7 @@ export async function lambdaHandlerConstructor(
   const sendEventResult = await resultSender.sendEvent("SUCCESS");
   if (sendEventResult.isError) {
     logger.error(LogMessage.JWKS_ERROR_SENDING_SUCCESS_EVENT, {
-      data: { errorMessage: sendEventResult.value.errorMessage },
+      errorMessage: sendEventResult.value.errorMessage,
     });
   }
 

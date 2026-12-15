@@ -151,9 +151,7 @@ describe("Json Web Keys", () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           messageCode: "MOBILE_ASYNC_JWKS_ERROR_SENDING_SUCCESS_EVENT",
-          data: {
-            errorMessage: "Error sending Custom Resource event",
-          },
+          errorMessage: "Error sending Custom Resource event",
         });
         expect(result).toStrictEqual(undefined);
       });
@@ -172,9 +170,7 @@ describe("Json Web Keys", () => {
 
           expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
             messageCode: "MOBILE_ASYNC_JWKS_ERROR_BUILDING_JWKS",
-            data: {
-              errorMessage: "Error formatting public key as JWK",
-            },
+            errorMessage: "Error formatting public key as JWK",
           });
           expect(mockCustomResourceEventSender.getResult()[0].result).toBe(
             "FAILED",
@@ -195,9 +191,7 @@ describe("Json Web Keys", () => {
 
           expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
             messageCode: "MOBILE_ASYNC_JWKS_ERROR_SENDING_FAILED_EVENT",
-            data: {
-              errorMessage: "Error sending Custom Resource event",
-            },
+            errorMessage: "Error sending Custom Resource event",
           });
           expect(result).toStrictEqual(undefined);
         });
@@ -217,9 +211,7 @@ describe("Json Web Keys", () => {
 
           expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
             messageCode: "MOBILE_ASYNC_JWKS_ERROR_UPLOADING_JWKS",
-            data: {
-              errorMessage: "Error uploading file to S3",
-            },
+            errorMessage: "Error uploading file to S3",
           });
           expect(mockCustomResourceEventSender.getResult()[0].result).toBe(
             "FAILED",
@@ -240,9 +232,7 @@ describe("Json Web Keys", () => {
 
           expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
             messageCode: "MOBILE_ASYNC_JWKS_ERROR_SENDING_FAILED_EVENT",
-            data: {
-              errorMessage: "Error sending Custom Resource event",
-            },
+            errorMessage: "Error sending Custom Resource event",
           });
           expect(result).toStrictEqual(undefined);
         });
@@ -276,9 +266,7 @@ describe("Json Web Keys", () => {
 
       expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
         messageCode: "MOBILE_ASYNC_JWKS_ERROR_SENDING_SUCCESS_EVENT",
-        data: {
-          errorMessage: "Error sending Custom Resource event",
-        },
+        errorMessage: "Error sending Custom Resource event",
       });
       expect(result).toStrictEqual(undefined);
     });

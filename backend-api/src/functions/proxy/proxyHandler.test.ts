@@ -109,9 +109,7 @@ describe("Mock Proxy", () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           messageCode: "MOBILE_ASYNC_PROXY_UNEXPECTED_PATH",
-          data: {
-            errorMessage: "Path is not one of the permitted values",
-          },
+          errorMessage: "Path is not one of the permitted values",
         });
         expect(result).toStrictEqual({
           headers: { "Content-Type": "application/json" },
@@ -136,9 +134,7 @@ describe("Mock Proxy", () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
           messageCode: "MOBILE_ASYNC_PROXY_UNEXPECTED_HTTP_METHOD",
-          data: {
-            errorMessage: "API method is not POST",
-          },
+          errorMessage: "API method is not POST",
         });
         expect(result).toStrictEqual({
           headers: { "Content-Type": "application/json" },
@@ -167,9 +163,7 @@ describe("Mock Proxy", () => {
 
       expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
         messageCode: "MOBILE_ASYNC_PROXY_REQUEST_ERROR",
-        data: {
-          errorMessage: "mockProxyRequestFailedErrorMessage",
-        },
+        errorMessage: "mockProxyRequestFailedErrorMessage",
       });
       expect(result).toStrictEqual({
         headers: { "Content-Type": "application/json" },

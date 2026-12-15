@@ -34,7 +34,7 @@ export async function lambdaHandlerConstructor(
 
   if (!allowedPaths.includes(path)) {
     logger.error(LogMessage.PROXY_UNEXPECTED_PATH, {
-      data: { errorMessage: "Path is not one of the permitted values" },
+      errorMessage: "Path is not one of the permitted values",
     });
     return internalServerErrorResponse;
   }
@@ -43,7 +43,7 @@ export async function lambdaHandlerConstructor(
 
   if (method !== "POST") {
     logger.error(LogMessage.PROXY_UNEXPECTED_HTTP_METHOD, {
-      data: { errorMessage: "API method is not POST" },
+      errorMessage: "API method is not POST",
     });
     return internalServerErrorResponse;
   }
@@ -69,7 +69,7 @@ export async function lambdaHandlerConstructor(
   });
   if (proxyRequestResult.isError) {
     logger.error(LogMessage.PROXY_REQUEST_ERROR, {
-      data: { errorMessage: proxyRequestResult.value.errorMessage },
+      errorMessage: proxyRequestResult.value.errorMessage,
     });
 
     return internalServerErrorResponse;
