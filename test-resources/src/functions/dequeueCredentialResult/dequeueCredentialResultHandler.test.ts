@@ -111,7 +111,7 @@ describe("Dequeue credential result", () => {
     it("Logs COMPLETED", () => {
       expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
         messageCode: "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_COMPLETED",
-        data: { batchItemFailures: [] },
+        batchItemFailures: [],
       });
     });
 
@@ -156,11 +156,9 @@ describe("Dequeue credential result", () => {
         it("Logs COMPLETED", () => {
           expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
             messageCode: "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_COMPLETED",
-            data: {
-              batchItemFailures: [
-                { itemIdentifier: "c2098377-619a-449f-b2b4-254b6c41aff4" },
-              ],
-            },
+            batchItemFailures: [
+              { itemIdentifier: "c2098377-619a-449f-b2b4-254b6c41aff4" },
+            ],
           });
         });
 
@@ -185,11 +183,9 @@ describe("Dequeue credential result", () => {
           expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
             messageCode:
               "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_DEQUEUE_MESSAGE_SUCCESS",
-            data: {
-              processedMessage: {
-                sub: "mockSub",
-                sentTimestamp: "mockSentTimestamp",
-              },
+            processedMessage: {
+              sub: "mockSub",
+              sentTimestamp: "mockSentTimestamp",
             },
           });
         });
@@ -197,7 +193,7 @@ describe("Dequeue credential result", () => {
         it("Logs COMPLETED", () => {
           expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
             messageCode: "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_COMPLETED",
-            data: { batchItemFailures: [] },
+            batchItemFailures: [],
           });
         });
 
@@ -230,11 +226,9 @@ describe("Dequeue credential result", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode:
             "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_DEQUEUE_MESSAGE_SUCCESS",
-          data: {
-            processedMessage: {
-              sub: "mockSub",
-              sentTimestamp: "mockSentTimestamp",
-            },
+          processedMessage: {
+            sub: "mockSub",
+            sentTimestamp: "mockSentTimestamp",
           },
         });
       });
@@ -242,9 +236,7 @@ describe("Dequeue credential result", () => {
       it("Logs COMPLETED", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_COMPLETED",
-          data: {
-            batchItemFailures: [],
-          },
+          batchItemFailures: [],
         });
       });
 
@@ -272,11 +264,9 @@ describe("Dequeue credential result", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode:
             "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_DEQUEUE_MESSAGE_SUCCESS",
-          data: {
-            processedMessage: {
-              sub: "mockSub",
-              sentTimestamp: "mockSentTimestamp",
-            },
+          processedMessage: {
+            sub: "mockSub",
+            sentTimestamp: "mockSentTimestamp",
           },
         });
       });
@@ -285,11 +275,9 @@ describe("Dequeue credential result", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode:
             "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_DEQUEUE_MESSAGE_SUCCESS",
-          data: {
-            processedMessage: {
-              sub: "mockSub",
-              sentTimestamp: "mockSentTimestamp2",
-            },
+          processedMessage: {
+            sub: "mockSub",
+            sentTimestamp: "mockSentTimestamp2",
           },
         });
       });
@@ -297,7 +285,7 @@ describe("Dequeue credential result", () => {
       it("Logs COMPLETED", () => {
         expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
           messageCode: "TEST_RESOURCES_DEQUEUE_CREDENTIAL_RESULT_COMPLETED",
-          data: { batchItemFailures: [] },
+          batchItemFailures: [],
         });
       });
 

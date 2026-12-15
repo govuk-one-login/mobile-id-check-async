@@ -56,7 +56,7 @@ export const lambdaHandlerConstructor = async (
   }
 
   logger.info(LogMessage.DEQUEUE_CREDENTIAL_RESULT_COMPLETED, {
-    data: { batchItemFailures },
+    batchItemFailures,
   });
   return { batchItemFailures };
 };
@@ -106,7 +106,7 @@ async function handleCredentialResult({
   }
 
   logger.info(LogMessage.DEQUEUE_CREDENTIAL_RESULT_DEQUEUE_MESSAGE_SUCCESS, {
-    data: { processedMessage: { sub, sentTimestamp } },
+    processedMessage: { sub, sentTimestamp },
   });
 
   return emptySuccess();
