@@ -117,6 +117,10 @@ describe("Json Web Keys", () => {
           buildLambdaContext(),
         );
 
+        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+          messageCode: "MOBILE_ASYNC_JWKS_ERROR_SENDING_FAILED_EVENT",
+          errorMessage: "Error sending Custom Resource event",
+        });
         expect(result).toStrictEqual(undefined);
       });
     });
