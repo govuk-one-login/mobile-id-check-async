@@ -43,7 +43,7 @@ describe("Json Web Keys", () => {
     mockCustomResourceEventSender =
       new MockCustomResourceEventSenderSuccessResult();
     dependencies = {
-      env: { ...env },
+      env,
       jwksBuilder: () => new MockJwksBuilderSuccessResult(),
       jwksUploader: () => new MockJwksUploaderSuccessResult(),
       customResourceResultSender: () => mockCustomResourceEventSender,
