@@ -94,7 +94,7 @@ export const lambdaHandlerConstructor = async (
   }
 
   logger.info(LogMessage.DEQUEUE_EVENTS_PROCESSED_MESSAGES, {
-    processedMessages,
+    data: { processedMessages },
   });
   logger.info(LogMessage.DEQUEUE_EVENTS_COMPLETED);
 

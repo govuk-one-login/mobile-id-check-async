@@ -3,9 +3,9 @@ import {
   getRequiredEnvironmentVariables,
   MissingEnvVarError,
 } from "../common/config/environment";
+import { logger } from "../common/logging/logger";
+import { LogMessage } from "../common/logging/LogMessage";
 import { Result } from "../utils/result";
-import { Logger } from "../services/logging/logger";
-import { MessageName } from "./registeredLogs";
 
 const REQUIRED_ENVIRONMENT_VARIABLES = ["PRIVATE_API_URL"] as const;
 
@@ -15,15 +15,14 @@ export type ProxyConfig = Config<
 
 export function getProxyConfig(
   env: NodeJS.ProcessEnv,
-  logger: Logger<MessageName>,
 ): Result<ProxyConfig, MissingEnvVarError> {
   const envVarsResult = getRequiredEnvironmentVariables(
     env,
     REQUIRED_ENVIRONMENT_VARIABLES,
   );
   if (envVarsResult.isError) {
-    logger.log("ENVIRONMENT_VARIABLE_MISSING", {
-      errorMessage: `No ${envVarsResult.value.missingEnvVars.join(",")}`,
+    logger.error(LogMessage.PROXY_INVALID_CONFIG, {
+      data: { missingEnvironmentVariables: envVarsResult.value.missingEnvVars },
     });
   }
   return envVarsResult;

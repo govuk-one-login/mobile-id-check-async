@@ -1,40 +1,70 @@
-import { APIGatewayProxyEvent } from "aws-lambda";
-import { MockLoggingAdapter } from "../services/logging/tests/mockLogger";
+import { Context } from "aws-lambda";
+import { beforeEach, describe, expect, it, MockInstance, vi } from "vitest";
+import "../../../tests/testUtils/matchers";
+import { logger } from "../common/logging/logger";
 import { buildLambdaContext } from "../testUtils/mockContext";
 import { buildRequest } from "../testUtils/mockRequest";
-import { lambdaHandlerConstructor } from "./proxyHandler";
-import { MessageName, registeredLogs } from "./registeredLogs";
-import { IMockProxyDependencies } from "./handlerDependencies";
-import { Logger } from "../services/logging/logger";
 import {
   ErrorCategory,
   errorResult,
   Result,
   successResult,
 } from "../utils/result";
+import { IMockProxyDependencies } from "./handlerDependencies";
+import { lambdaHandlerConstructor } from "./proxyHandler";
 import {
   IMakeProxyRequest,
   RequestOptions,
 } from "./proxyRequestService/proxyRequestService";
-import { expect, it, describe, beforeEach } from "vitest";
 
 describe("Mock Proxy", () => {
-  let mockLogger: MockLoggingAdapter<MessageName>;
-  let request: APIGatewayProxyEvent;
+  let consoleInfoSpy: MockInstance;
+  let consoleErrorSpy: MockInstance;
   let dependencies: IMockProxyDependencies;
+  let context: Context;
+
+  const validRequest = buildRequest({
+    path: "/async/token",
+    headers: { HOST: "mockHostHeader" },
+    httpMethod: "POST",
+  });
 
   const env = {
     PRIVATE_API_URL: "mockUrl",
   };
 
   beforeEach(() => {
-    mockLogger = new MockLoggingAdapter();
-    request = buildRequest();
+    consoleInfoSpy = vi.spyOn(console, "info");
+    consoleErrorSpy = vi.spyOn(console, "error");
+    context = buildLambdaContext();
     dependencies = {
       env,
-      logger: () => new Logger(mockLogger, registeredLogs),
       proxyRequestService: () => new ProxyRequestServiceSuccessResult(),
     };
+  });
+
+  describe("On every invocation", () => {
+    beforeEach(async () => {
+      await lambdaHandlerConstructor(dependencies, validRequest, context);
+    });
+
+    it("Adds context, version and user agent to log attributes and logs STARTED message", () => {
+      expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
+        messageCode: "MOBILE_ASYNC_PROXY_STARTED",
+        functionVersion: "1",
+        function_arn: "arn:12345",
+        userAgent: { userAgentHeader: "", deviceType: "unknown" },
+      });
+    });
+
+    it("Clears pre-existing log attributes", async () => {
+      logger.appendKeys({ testKey: "testValue" });
+      await lambdaHandlerConstructor(dependencies, validRequest, context);
+
+      expect(consoleInfoSpy).not.toHaveBeenCalledWithLogFields({
+        testKey: "testValue",
+      });
+    });
   });
 
   describe("Environment variable validation", () => {
@@ -44,17 +74,16 @@ describe("Mock Proxy", () => {
         delete dependencies.env[envVar];
         const result = await lambdaHandlerConstructor(
           dependencies,
-          request,
+          validRequest,
           buildLambdaContext(),
         );
 
-        expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-          "ENVIRONMENT_VARIABLE_MISSING",
-        );
-        expect(mockLogger.getLogMessages()[1].data).toStrictEqual({
-          errorMessage: `No ${envVar}`,
+        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+          messageCode: "MOBILE_ASYNC_PROXY_INVALID_CONFIG",
+          data: {
+            missingEnvironmentVariables: [envVar],
+          },
         });
-
         expect(result).toStrictEqual({
           headers: { "Content-Type": "application/json" },
           statusCode: 500,
@@ -76,13 +105,10 @@ describe("Mock Proxy", () => {
           buildLambdaContext(),
         );
 
-        expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-          "UNEXPECTED_PATH",
-        );
-        expect(mockLogger.getLogMessages()[1].data).toStrictEqual({
+        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+          messageCode: "MOBILE_ASYNC_PROXY_UNEXPECTED_PATH",
           errorMessage: "Path is not one of the permitted values",
         });
-
         expect(result).toStrictEqual({
           headers: { "Content-Type": "application/json" },
           statusCode: 500,
@@ -104,13 +130,10 @@ describe("Mock Proxy", () => {
           buildLambdaContext(),
         );
 
-        expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-          "UNEXPECTED_HTTP_METHOD",
-        );
-        expect(mockLogger.getLogMessages()[1].data).toStrictEqual({
+        expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+          messageCode: "MOBILE_ASYNC_PROXY_UNEXPECTED_HTTP_METHOD",
           errorMessage: "API method is not POST",
         });
-
         expect(result).toStrictEqual({
           headers: { "Content-Type": "application/json" },
           statusCode: 500,
@@ -136,13 +159,10 @@ describe("Mock Proxy", () => {
         buildLambdaContext(),
       );
 
-      expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-        "PROXY_REQUEST_ERROR",
-      );
-      expect(mockLogger.getLogMessages()[1].data).toStrictEqual({
+      expect(consoleErrorSpy).toHaveBeenCalledWithLogFields({
+        messageCode: "MOBILE_ASYNC_PROXY_REQUEST_ERROR",
         errorMessage: "mockProxyRequestFailedErrorMessage",
       });
-
       expect(result).toStrictEqual({
         headers: { "Content-Type": "application/json" },
         statusCode: 500,
@@ -177,13 +197,12 @@ describe("Mock Proxy", () => {
           buildLambdaContext(),
         );
 
-        expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-          "COMPLETED",
-        );
+        expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
+          messageCode: "MOBILE_ASYNC_PROXY_COMPLETED",
+        });
         expect(mockProxyRequestServiceSuccessResult.headers).toMatchObject([
           { Authorization: "mockCustomAuthHeaderValue" },
         ]);
-
         expect(result).toStrictEqual({
           headers: {
             mockHeader: "mockHeaderValue",
@@ -213,10 +232,9 @@ describe("Mock Proxy", () => {
           buildLambdaContext(),
         );
 
-        expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-          "COMPLETED",
-        );
-
+        expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
+          messageCode: "MOBILE_ASYNC_PROXY_COMPLETED",
+        });
         expect(result).toStrictEqual({
           headers: {},
           statusCode: 201,
@@ -244,11 +262,9 @@ describe("Mock Proxy", () => {
         );
 
         expect(proxyRequestServiceMock.headers).toMatchObject([{}]);
-
-        expect(mockLogger.getLogMessages()[1].logMessage.message).toBe(
-          "COMPLETED",
-        );
-
+        expect(consoleInfoSpy).toHaveBeenCalledWithLogFields({
+          messageCode: "MOBILE_ASYNC_PROXY_COMPLETED",
+        });
         expect(result).toStrictEqual({
           headers: {
             mockAnotherHeader: "mockAnotherHeaderValue",

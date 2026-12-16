@@ -1,34 +1,36 @@
 import { CloudFormationCustomResourceEvent, Context } from "aws-lambda";
 import { dependencies, IJwksDependencies } from "./handlerDependencies";
 import { getJwksConfig } from "./jwksConfig";
+import { LogMessage } from "../common/logging/LogMessage";
+import { logger } from "../common/logging/logger";
+import { setupLogger } from "../common/logging/setupLogger";
 
 export async function lambdaHandlerConstructor(
   dependencies: IJwksDependencies,
   event: CloudFormationCustomResourceEvent,
   context: Context,
 ): Promise<void> {
-  const logger = dependencies.logger();
-  logger.addContext(context);
-  logger.log("STARTED");
+  setupLogger(context);
+  logger.info(LogMessage.JWKS_STARTED);
 
   const resultSender = dependencies.customResourceResultSender(event, context);
 
   if (event.RequestType === "Delete") {
     const sendEventResult = await resultSender.sendEvent("SUCCESS");
     if (sendEventResult.isError) {
-      logger.log("ERROR_SENDING_CUSTOM_RESOURCE_EVENT", {
+      logger.error(LogMessage.JWKS_ERROR_SENDING_SUCCESS_EVENT, {
         errorMessage: sendEventResult.value.errorMessage,
       });
     }
     return;
   }
 
-  const configResult = getJwksConfig(dependencies.env, logger);
+  const configResult = getJwksConfig(dependencies.env);
 
   if (configResult.isError) {
     const sendEventResult = await resultSender.sendEvent("FAILED");
     if (sendEventResult.isError) {
-      logger.log("ERROR_SENDING_CUSTOM_RESOURCE_EVENT", {
+      logger.error(LogMessage.JWKS_ERROR_SENDING_FAILED_EVENT, {
         errorMessage: sendEventResult.value.errorMessage,
       });
     }
@@ -45,12 +47,12 @@ export async function lambdaHandlerConstructor(
   const jwksBuilder = dependencies.jwksBuilder(keyIds);
   const jwksBuilderResult = await jwksBuilder.buildJwks();
   if (jwksBuilderResult.isError) {
-    logger.log("INTERNAL_SERVER_ERROR", {
+    logger.error(LogMessage.JWKS_ERROR_BUILDING_JWKS, {
       errorMessage: jwksBuilderResult.value.errorMessage,
     });
     const sendEventResult = await resultSender.sendEvent("FAILED");
     if (sendEventResult.isError) {
-      logger.log("ERROR_SENDING_CUSTOM_RESOURCE_EVENT", {
+      logger.error(LogMessage.JWKS_ERROR_SENDING_FAILED_EVENT, {
         errorMessage: sendEventResult.value.errorMessage,
       });
     }
@@ -65,12 +67,12 @@ export async function lambdaHandlerConstructor(
     environmentVariables.JWKS_FILE_NAME,
   );
   if (jwksUploaderResult.isError) {
-    logger.log("INTERNAL_SERVER_ERROR", {
+    logger.error(LogMessage.JWKS_ERROR_UPLOADING_JWKS, {
       errorMessage: jwksUploaderResult.value.errorMessage,
     });
     const sendEventResult = await resultSender.sendEvent("FAILED");
     if (sendEventResult.isError) {
-      logger.log("ERROR_SENDING_CUSTOM_RESOURCE_EVENT", {
+      logger.error(LogMessage.JWKS_ERROR_SENDING_FAILED_EVENT, {
         errorMessage: sendEventResult.value.errorMessage,
       });
     }
@@ -79,12 +81,12 @@ export async function lambdaHandlerConstructor(
 
   const sendEventResult = await resultSender.sendEvent("SUCCESS");
   if (sendEventResult.isError) {
-    logger.log("ERROR_SENDING_CUSTOM_RESOURCE_EVENT", {
+    logger.error(LogMessage.JWKS_ERROR_SENDING_SUCCESS_EVENT, {
       errorMessage: sendEventResult.value.errorMessage,
     });
   }
 
-  logger.log("COMPLETED");
+  logger.info(LogMessage.JWKS_COMPLETED);
 }
 
 export const lambdaHandler = lambdaHandlerConstructor.bind(null, dependencies);

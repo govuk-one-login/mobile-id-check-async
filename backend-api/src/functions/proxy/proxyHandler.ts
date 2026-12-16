@@ -4,6 +4,9 @@ import {
   APIGatewayProxyResult,
   Context,
 } from "aws-lambda";
+import { logger } from "../common/logging/logger";
+import { LogMessage } from "../common/logging/LogMessage";
+import { setupLogger } from "../common/logging/setupLogger";
 import { dependencies, IMockProxyDependencies } from "./handlerDependencies";
 import { getProxyConfig } from "./proxyConfig";
 
@@ -16,11 +19,10 @@ export async function lambdaHandlerConstructor(
   event: APIGatewayProxyEvent,
   context: Context,
 ): Promise<APIGatewayProxyResult> {
-  const logger = dependencies.logger();
-  logger.addContext(context);
-  logger.log("STARTED");
+  setupLogger(context);
+  logger.info(LogMessage.PROXY_STARTED);
 
-  const configResult = getProxyConfig(dependencies.env, logger);
+  const configResult = getProxyConfig(dependencies.env);
   if (configResult.isError) {
     return internalServerErrorResponse;
   }
@@ -31,7 +33,7 @@ export async function lambdaHandlerConstructor(
   const allowedPaths = ["/async/token", "/async/credential"];
 
   if (!allowedPaths.includes(path)) {
-    logger.log("UNEXPECTED_PATH", {
+    logger.error(LogMessage.PROXY_UNEXPECTED_PATH, {
       errorMessage: "Path is not one of the permitted values",
     });
     return internalServerErrorResponse;
@@ -40,7 +42,7 @@ export async function lambdaHandlerConstructor(
   const method = event.httpMethod;
 
   if (method !== "POST") {
-    logger.log("UNEXPECTED_HTTP_METHOD", {
+    logger.error(LogMessage.PROXY_UNEXPECTED_HTTP_METHOD, {
       errorMessage: "API method is not POST",
     });
     return internalServerErrorResponse;
@@ -66,14 +68,14 @@ export async function lambdaHandlerConstructor(
     method,
   });
   if (proxyRequestResult.isError) {
-    logger.log("PROXY_REQUEST_ERROR", {
+    logger.error(LogMessage.PROXY_REQUEST_ERROR, {
       errorMessage: proxyRequestResult.value.errorMessage,
     });
 
     return internalServerErrorResponse;
   }
 
-  logger.log("COMPLETED");
+  logger.info(LogMessage.PROXY_COMPLETED);
   return proxyRequestResult.value;
 }
 

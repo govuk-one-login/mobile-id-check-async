@@ -437,6 +437,62 @@ export class LogMessage implements LogAttributes {
     "Lambda handler processing has completed successfully.",
   );
 
+  // JWKS
+  static readonly JWKS_STARTED = new LogMessage(
+    "MOBILE_ASYNC_JWKS_STARTED",
+    "Lambda handler processing has started.",
+  );
+  static readonly JWKS_INVALID_CONFIG = new LogMessage(
+    "MOBILE_ASYNC_JWKS_INVALID_CONFIG",
+    "One or more required environment variables were missing or invalid.",
+  );
+  static readonly JWKS_ERROR_SENDING_SUCCESS_EVENT = new LogMessage(
+    "MOBILE_ASYNC_JWKS_ERROR_SENDING_SUCCESS_EVENT",
+    "Failed to send custom resource success event.",
+  );
+  static readonly JWKS_ERROR_SENDING_FAILED_EVENT = new LogMessage(
+    "MOBILE_ASYNC_JWKS_ERROR_SENDING_FAILED_EVENT",
+    "Failed to send custom resource failed event.",
+  );
+  static readonly JWKS_ERROR_BUILDING_JWKS = new LogMessage(
+    "MOBILE_ASYNC_JWKS_ERROR_BUILDING_JWKS",
+    "Unexpected error retreiving public key",
+  );
+  static readonly JWKS_ERROR_UPLOADING_JWKS = new LogMessage(
+    "MOBILE_ASYNC_JWKS_ERROR_UPLOADING_JWKS",
+    "Unexpected error uploading JWKs to S3",
+  );
+  static readonly JWKS_COMPLETED = new LogMessage(
+    "MOBILE_ASYNC_JWKS_COMPLETED",
+    "Lambda handler processing has completed successfully.",
+  );
+
+  // Proxy
+  static readonly PROXY_STARTED = new LogMessage(
+    "MOBILE_ASYNC_PROXY_STARTED",
+    "Lambda handler processing has started.",
+  );
+  static readonly PROXY_INVALID_CONFIG = new LogMessage(
+    "MOBILE_ASYNC_PROXY_INVALID_CONFIG",
+    "One or more required environment variables were missing or invalid.",
+  );
+  static readonly PROXY_UNEXPECTED_PATH = new LogMessage(
+    "MOBILE_ASYNC_PROXY_UNEXPECTED_PATH",
+    "The incoming request path is not valid.",
+  );
+  static readonly PROXY_UNEXPECTED_HTTP_METHOD = new LogMessage(
+    "MOBILE_ASYNC_PROXY_UNEXPECTED_HTTP_METHOD",
+    "The incoming request HTTP method is not valid.",
+  );
+  static readonly PROXY_REQUEST_ERROR = new LogMessage(
+    "MOBILE_ASYNC_PROXY_REQUEST_ERROR",
+    "Unexpected error while making proxy request.",
+  );
+  static readonly PROXY_COMPLETED = new LogMessage(
+    "MOBILE_ASYNC_PROXY_COMPLETED",
+    "Lambda handler processing has completed successfully.",
+  );
+
   private constructor(
     public readonly messageCode: string,
     public readonly message: string,
