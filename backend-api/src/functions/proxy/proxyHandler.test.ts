@@ -20,7 +20,6 @@ import {
 describe("Mock Proxy", () => {
   let consoleInfoSpy: MockInstance;
   let consoleErrorSpy: MockInstance;
-  let request: APIGatewayProxyEvent;
   let dependencies: IMockProxyDependencies;
   let context: Context;
 
