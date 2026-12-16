@@ -1,4 +1,4 @@
-import { APIGatewayProxyEvent, Context } from "aws-lambda";
+import { Context } from "aws-lambda";
 import { beforeEach, describe, expect, it, MockInstance, vi } from "vitest";
 import "../../../tests/testUtils/matchers";
 import { logger } from "../common/logging/logger";
