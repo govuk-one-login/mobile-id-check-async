@@ -111,7 +111,7 @@ jobs:
 
       - name: Install SAM
         if: inputs.RUN_SAM_VALIDATE == 'true'
-        uses: aws-actions/setup-sam@341eee193f458fa5aae5d52c94b0c5cf3a1c5a52 #v3
+        uses: aws-actions/setup-sam@da88d1b082e22d079debc2b7a9a175a575bbb9c0 #v3
         with:
           use-installer: true
           version: 1.166.2
@@ -126,7 +126,7 @@ jobs:
 
       - name: Run Checkov
         if: inputs.RUN_CHECKOV == 'true'
-        uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12
+        uses: bridgecrewio/checkov-action@172e92467db810283fc976574dcdd08a704bc432 # v12
         with:
           directory: ${{ inputs.WORKING_DIRECTORY }}
           skip_path: ${{ inputs.WORKING_DIRECTORY }}/infra
