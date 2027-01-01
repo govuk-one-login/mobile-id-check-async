@@ -24,7 +24,7 @@ Resources:
               - !Ref Environment
             - Ref: "AWS::NoValue"
       SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
-      EndpointAccessMode: STRICT
+      EndpointAccessMode: BASIC
       Auth:
         ResourcePolicy:
           IntrinsicVpceWhitelist:

@@ -7,7 +7,7 @@ Resources:
       Description: Regional API gateway for Client Credentials flow
       EndpointConfiguration: REGIONAL
       SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
-      EndpointAccessMode: STRICT
+      EndpointAccessMode: BASIC
       DisableExecuteApiEndpoint: true
       StageName: !Ref Environment
       OpenApiVersion: 3.0.1
@@ -72,7 +72,7 @@ Resources:
         - !Sub '{{resolve:ssm:/${Environment}/Platform/ACM/AsyncPrimaryZoneWildcardCertificateV1ARN}}'
         - !Sub '{{resolve:ssm:/${Environment}/Platform/ACM/AsyncPrimaryZoneSessionsCertificateV2ARN}}'
       SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
-      EndpointAccessMode: STRICT
+      EndpointAccessMode: BASIC
 
   SessionsApiBasePathMapping:
     Type: AWS::ApiGateway::BasePathMapping
