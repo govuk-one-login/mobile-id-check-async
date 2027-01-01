@@ -7,7 +7,7 @@ Resources:
       Description: Regional equivalent of the private Api to enable testing from outside AWS
       EndpointConfiguration: REGIONAL
       SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
-      EndpointAccessMode: BASIC
+      EndpointAccessMode: STRICT
       DisableExecuteApiEndpoint: true
       StageName: !Ref Environment
       DefinitionBody:
@@ -93,7 +93,7 @@ Resources:
         - !Sub '{{resolve:ssm:/${Environment}/Platform/ACM/AsyncPrimaryZoneProxyCertificateV2ARN}}'
         
       SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
-      EndpointAccessMode: BASIC
+      EndpointAccessMode: STRICT
     Condition: ProxyApiDeployment
 
   ProxyApiBasePathMapping:

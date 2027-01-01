@@ -32,7 +32,7 @@ describe("Backend application infrastructure", () => {
       expect(domainName.Properties.SecurityPolicy).toBe(
         "SecurityPolicy_TLS13_1_2_2021_06",
       );
-      expect(domainName.Properties.EndpointAccessMode).toBe("BASIC");
+      expect(domainName.Properties.EndpointAccessMode).toBe("STRICT");
     });
   });
 
@@ -99,7 +99,7 @@ describe("Backend application infrastructure", () => {
       template.hasResourceProperties("AWS::Serverless::Api", {
         Name: { "Fn::Sub": "${AWS::StackName}-private-api" },
         SecurityPolicy: "SecurityPolicy_TLS13_1_2_2021_06",
-        EndpointAccessMode: "BASIC",
+        EndpointAccessMode: "STRICT",
       });
     });
 
@@ -503,7 +503,7 @@ describe("Backend application infrastructure", () => {
       template.hasResourceProperties("AWS::Serverless::Api", {
         Name: { "Fn::Sub": "${AWS::StackName}-sessions-api" },
         SecurityPolicy: "SecurityPolicy_TLS13_1_2_2021_06",
-        EndpointAccessMode: "BASIC",
+        EndpointAccessMode: "STRICT",
       });
     });
 
@@ -611,7 +611,7 @@ describe("Backend application infrastructure", () => {
       template.hasResourceProperties("AWS::Serverless::Api", {
         Name: { "Fn::Sub": "${AWS::StackName}-proxy-api" },
         SecurityPolicy: "SecurityPolicy_TLS13_1_2_2021_06",
-        EndpointAccessMode: "BASIC",
+        EndpointAccessMode: "STRICT",
       });
     });
 

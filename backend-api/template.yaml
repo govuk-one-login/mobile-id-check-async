@@ -6333,7 +6333,7 @@ Resources:
           Parameters:
             Location: ./openApiSpecs/async-private-spec.yaml
       Description: Private API gateway for Client Credentials flow
-      EndpointAccessMode: BASIC
+      EndpointAccessMode: STRICT
       EndpointConfiguration:
         Type: PRIVATE
         VPCEndpointIds:
@@ -6454,7 +6454,7 @@ Resources:
             Location: ./openApiSpecs/async-proxy-private-spec.yaml
       Description: Regional equivalent of the private Api to enable testing from outside AWS
       DisableExecuteApiEndpoint: true
-      EndpointAccessMode: BASIC
+      EndpointAccessMode: STRICT
       EndpointConfiguration: REGIONAL
       MethodSettings:
         - HttpMethod: '*'
@@ -6514,7 +6514,7 @@ Resources:
               - EnvironmentVariables
               - BaseDns
               - !Ref Environment
-      EndpointAccessMode: BASIC
+      EndpointAccessMode: STRICT
       EndpointConfiguration:
         Types:
           - REGIONAL
@@ -6664,7 +6664,7 @@ Resources:
             Location: ./openApiSpecs/async-public-spec.yaml
       Description: Regional API gateway for Client Credentials flow
       DisableExecuteApiEndpoint: true
-      EndpointAccessMode: BASIC
+      EndpointAccessMode: STRICT
       EndpointConfiguration: REGIONAL
       MethodSettings:
         - DataTraceEnabled: false
@@ -6725,7 +6725,7 @@ Resources:
               - EnvironmentVariables
               - BaseDns
               - !Ref Environment
-      EndpointAccessMode: BASIC
+      EndpointAccessMode: STRICT
       EndpointConfiguration:
         Types:
           - REGIONAL
