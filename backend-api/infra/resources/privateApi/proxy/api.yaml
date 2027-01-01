@@ -6,6 +6,8 @@ Resources:
       Name: !Sub ${AWS::StackName}-proxy-api
       Description: Regional equivalent of the private Api to enable testing from outside AWS
       EndpointConfiguration: REGIONAL
+      SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
+      EndpointAccessMode: BASIC
       StageName: !Ref Environment
       DefinitionBody:
         Fn::Transform:
@@ -89,7 +91,8 @@ Resources:
         - !Sub '{{resolve:ssm:/${Environment}/Platform/ACM/AsyncPrimaryZoneWildcardCertificateV1ARN}}'
         - !Sub '{{resolve:ssm:/${Environment}/Platform/ACM/AsyncPrimaryZoneProxyCertificateV2ARN}}'
         
-      SecurityPolicy: TLS_1_2
+      SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
+      EndpointAccessMode: BASIC
     Condition: ProxyApiDeployment
 
   ProxyApiBasePathMapping:

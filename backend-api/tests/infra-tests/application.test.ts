@@ -25,6 +25,17 @@ describe("Backend application infrastructure", () => {
     expect(yamltemplate.Mappings).toEqual(expectedMappings);
   });
 
+  test("Custom domains use the TLS 1.2+ enhanced security policy", () => {
+    const domainNames = template.findResources("AWS::ApiGateway::DomainName");
+    expect(Object.keys(domainNames)).toHaveLength(2);
+    Object.values(domainNames).forEach((domainName) => {
+      expect(domainName.Properties.SecurityPolicy).toBe(
+        "SecurityPolicy_TLS13_1_2_2021_06",
+      );
+      expect(domainName.Properties.EndpointAccessMode).toBe("BASIC");
+    });
+  });
+
   describe("Private APIgw", () => {
     test("The endpoints are Private", () => {
       template.hasResourceProperties("AWS::Serverless::Api", {
@@ -74,6 +85,14 @@ describe("Backend application infrastructure", () => {
             Parameters: { Location: "./openApiSpecs/async-private-spec.yaml" },
           },
         },
+      });
+    });
+
+    test("The API endpoint uses the TLS 1.2+ enhanced security policy", () => {
+      template.hasResourceProperties("AWS::Serverless::Api", {
+        Name: { "Fn::Sub": "${AWS::StackName}-private-api" },
+        SecurityPolicy: "SecurityPolicy_TLS13_1_2_2021_06",
+        EndpointAccessMode: "BASIC",
       });
     });
 
@@ -466,6 +485,14 @@ describe("Backend application infrastructure", () => {
       });
     });
 
+    test("The API endpoint uses the TLS 1.2+ enhanced security policy", () => {
+      template.hasResourceProperties("AWS::Serverless::Api", {
+        Name: { "Fn::Sub": "${AWS::StackName}-sessions-api" },
+        SecurityPolicy: "SecurityPolicy_TLS13_1_2_2021_06",
+        EndpointAccessMode: "BASIC",
+      });
+    });
+
     describe("APIgw method settings", () => {
       test("Metrics are enabled", () => {
         const methodSettings = new Capture();
@@ -556,6 +583,14 @@ describe("Backend application infrastructure", () => {
             },
           },
         },
+      });
+    });
+
+    test("The API endpoint uses the TLS 1.2+ enhanced security policy", () => {
+      template.hasResourceProperties("AWS::Serverless::Api", {
+        Name: { "Fn::Sub": "${AWS::StackName}-proxy-api" },
+        SecurityPolicy: "SecurityPolicy_TLS13_1_2_2021_06",
+        EndpointAccessMode: "BASIC",
       });
     });
 

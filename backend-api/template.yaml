@@ -6333,6 +6333,7 @@ Resources:
           Parameters:
             Location: ./openApiSpecs/async-private-spec.yaml
       Description: Private API gateway for Client Credentials flow
+      EndpointAccessMode: BASIC
       EndpointConfiguration:
         Type: PRIVATE
         VPCEndpointIds:
@@ -6366,6 +6367,7 @@ Resources:
             - !Ref Environment
       Name: !Sub ${AWS::StackName}-private-api
       OpenApiVersion: 3.0.1
+      SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
       StageName: !Ref Environment
 
   PrivateApiLatencyAlarm:
@@ -6451,6 +6453,7 @@ Resources:
           Parameters:
             Location: ./openApiSpecs/async-proxy-private-spec.yaml
       Description: Regional equivalent of the private Api to enable testing from outside AWS
+      EndpointAccessMode: BASIC
       EndpointConfiguration: REGIONAL
       MethodSettings:
         - HttpMethod: '*'
@@ -6466,6 +6469,7 @@ Resources:
             - ProxyApiRateLimit
             - !Ref Environment
       Name: !Sub ${AWS::StackName}-proxy-api
+      SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
       StageName: !Ref Environment
     Condition: ProxyApiDeployment
 
@@ -6509,6 +6513,7 @@ Resources:
               - EnvironmentVariables
               - BaseDns
               - !Ref Environment
+      EndpointAccessMode: BASIC
       EndpointConfiguration:
         Types:
           - REGIONAL
@@ -6516,7 +6521,7 @@ Resources:
         - DevelopmentStack
         - !Sub '{{resolve:ssm:/${Environment}/Platform/ACM/AsyncPrimaryZoneWildcardCertificateV1ARN}}'
         - !Sub '{{resolve:ssm:/${Environment}/Platform/ACM/AsyncPrimaryZoneProxyCertificateV2ARN}}'
-      SecurityPolicy: TLS_1_2
+      SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
     Condition: ProxyApiDeployment
 
   ProxyApiRecordSet:
@@ -6657,6 +6662,7 @@ Resources:
           Parameters:
             Location: ./openApiSpecs/async-public-spec.yaml
       Description: Regional API gateway for Client Credentials flow
+      EndpointAccessMode: BASIC
       EndpointConfiguration: REGIONAL
       MethodSettings:
         - DataTraceEnabled: false
@@ -6674,6 +6680,7 @@ Resources:
             - !Ref Environment
       Name: !Sub ${AWS::StackName}-sessions-api
       OpenApiVersion: 3.0.1
+      SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
       StageName: !Ref Environment
       Tags:
         FMSRegionalPolicy: false
@@ -6716,6 +6723,7 @@ Resources:
               - EnvironmentVariables
               - BaseDns
               - !Ref Environment
+      EndpointAccessMode: BASIC
       EndpointConfiguration:
         Types:
           - REGIONAL
@@ -6723,7 +6731,7 @@ Resources:
         - DevelopmentStack
         - !Sub '{{resolve:ssm:/${Environment}/Platform/ACM/AsyncPrimaryZoneWildcardCertificateV1ARN}}'
         - !Sub '{{resolve:ssm:/${Environment}/Platform/ACM/AsyncPrimaryZoneSessionsCertificateV2ARN}}'
-      SecurityPolicy: TLS_1_2
+      SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
 
   SessionsApiLatencyAlarm:
     Type: AWS::CloudWatch::Alarm
