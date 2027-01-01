@@ -8,6 +8,7 @@ Resources:
       EndpointConfiguration: REGIONAL
       SecurityPolicy: SecurityPolicy_TLS13_1_2_2021_06
       EndpointAccessMode: BASIC
+      DisableExecuteApiEndpoint: true
       StageName: !Ref Environment
       DefinitionBody:
         Fn::Transform:

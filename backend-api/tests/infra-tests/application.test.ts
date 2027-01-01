@@ -88,6 +88,13 @@ describe("Backend application infrastructure", () => {
       });
     });
 
+    test("The default execute-api endpoint is enabled", () => {
+      template.hasResourceProperties("AWS::Serverless::Api", {
+        Name: { "Fn::Sub": "${AWS::StackName}-private-api" },
+        DisableExecuteApiEndpoint: Match.absent(),
+      });
+    });
+
     test("The API endpoint uses the TLS 1.2+ enhanced security policy", () => {
       template.hasResourceProperties("AWS::Serverless::Api", {
         Name: { "Fn::Sub": "${AWS::StackName}-private-api" },
@@ -485,6 +492,13 @@ describe("Backend application infrastructure", () => {
       });
     });
 
+    test("The default execute-api endpoint is disabled", () => {
+      template.hasResourceProperties("AWS::Serverless::Api", {
+        Name: { "Fn::Sub": "${AWS::StackName}-sessions-api" },
+        DisableExecuteApiEndpoint: true,
+      });
+    });
+
     test("The API endpoint uses the TLS 1.2+ enhanced security policy", () => {
       template.hasResourceProperties("AWS::Serverless::Api", {
         Name: { "Fn::Sub": "${AWS::StackName}-sessions-api" },
@@ -583,6 +597,13 @@ describe("Backend application infrastructure", () => {
             },
           },
         },
+      });
+    });
+
+    test("The default execute-api endpoint is disabled", () => {
+      template.hasResourceProperties("AWS::Serverless::Api", {
+        Name: { "Fn::Sub": "${AWS::StackName}-proxy-api" },
+        DisableExecuteApiEndpoint: true,
       });
     });
 

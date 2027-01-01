@@ -6453,6 +6453,7 @@ Resources:
           Parameters:
             Location: ./openApiSpecs/async-proxy-private-spec.yaml
       Description: Regional equivalent of the private Api to enable testing from outside AWS
+      DisableExecuteApiEndpoint: true
       EndpointAccessMode: BASIC
       EndpointConfiguration: REGIONAL
       MethodSettings:
@@ -6662,6 +6663,7 @@ Resources:
           Parameters:
             Location: ./openApiSpecs/async-public-spec.yaml
       Description: Regional API gateway for Client Credentials flow
+      DisableExecuteApiEndpoint: true
       EndpointAccessMode: BASIC
       EndpointConfiguration: REGIONAL
       MethodSettings:
