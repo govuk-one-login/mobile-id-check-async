@@ -38,29 +38,25 @@ These are the only handshake variables API Gateway provides for REST API access 
 
 With these fields, the team can see which TLS versions and ciphers clients actually negotiate. That shows whether any clients still depend on the protocol versions and ciphers being removed, and lets us check the result after the change.
 
-### 2. First attempt: the legacy `TLS_1_2` policy
+This change is to be made first so that traffic patterns can be analysed to understand the extent of pre-TLS 1.2 traffic seen in production - this traffic will be cut off when the policy is changed.
 
-The first approach was to set `SecurityPolicy: TLS_1_2` on all three APIs, to match the custom domains.
+### 2. Enhanced security policy on the Regional APIs
 
-This deployed successfully for new stacks, but it failed on existing stacks for the Sessions and Proxy APIs. API Gateway doesn't allow an API's security policy to change from `TLS_1_0` to `TLS_1_2`, so this approach was dropped.
+The Sessions and Proxy APIs were moved to the enhanced security policy `SecurityPolicy_TLS13_1_2_2021_06`, with `EndpointAccessMode: BASIC`. It is not possible to upgrade from TLS_1_0 to TLS_1_2 in-place, and AWS recommend their new `SecurityPolicy*` policies and consider the `TLS_*` policies as legacy.
 
-### 3. Enhanced security policy on the Regional APIs
+- **Why it works:** AWS supports migrating an existing API to an enhanced policy (those beginning `SecurityPolicy_`), and recommends doing it with `BASIC` endpoint access mode.
+- **Equivalent to `TLS_1_2`:** `SecurityPolicy_TLS13_1_2_2021_06` accepts TLS 1.3 and TLS 1.2, with the same cipher suites as the legacy `TLS_1_2` policy.
+- **Why `EndpointAccessMode` is set:** API Gateway requires it for every enhanced policy.
 
-The Sessions and Proxy APIs were moved to the enhanced security policy `SecurityPolicy_TLS13_1_2_2021_06`, with `EndpointAccessMode: BASIC`.
-
-- **Why it works:** AWS supports migrating an existing API to an enhanced policy (those beginning `SecurityPolicy_`), and recommends doing it with `BASIC` access mode. This gets around the restriction from step 2.
-- **Equivalent to `TLS_1_2`:** `SecurityPolicy_TLS13_1_2_2021_06` accepts TLS 1.3 and TLS 1.2, with the same cipher suites as the legacy `TLS_1_2` policy, so the end result matches what step 2 was aiming for.
-- **Why `EndpointAccessMode` is set:** API Gateway requires it for every enhanced policy. `BASIC` keeps the existing request-routing behaviour. It was chosen over `STRICT` for this first change so that the new policy could be rolled out and checked without also changing which requests API Gateway accepts.
-
-### 4. Apply the same policy everywhere
+### 3. Apply the same policy everywhere
 
 For consistency, the same policy and access mode were applied to the Private API and both custom domains (`SessionsApiDomainName` and `ProxyApiDomainName`).
 
-For these resources, the move from `TLS_1_2` to `SecurityPolicy_TLS13_1_2_2021_06` doesn't change which TLS versions or ciphers are accepted. Its value is that all five TLS terminating points now use the same named policy, which makes them easier to review and to tighten together in future.
+For these resources, the move from `TLS_1_2` to `SecurityPolicy_TLS13_1_2_2021_06` doesn't change which TLS versions or ciphers are accepted. Its value is that all five TLS terminating points now use the same named policy, which makes them easier to review and to tighten together in the future.
 
 `AWS::ApiGateway::DomainName` supports both `SecurityPolicy` and `EndpointAccessMode`, and changing either one updates the domain in place, without replacing it.
 
-### 5. Disable the default endpoints for the Sessions and Proxy APIs
+### 4. Disable the default endpoints for the Sessions and Proxy APIs
 
 `DisableExecuteApiEndpoint: true` was set on the Sessions and Proxy APIs. Clients must now call them through their custom domains, so the custom domain's security policy and (for Sessions) the CloudFront and WAF set-up can't be bypassed through the raw `execute-api` hostname.
 
@@ -120,6 +116,4 @@ After deploying, check the result:
 
 ## Open items
 
-- Confirm the origin settings of the CloudFront distribution in the `cf-dist` stack before any move to `STRICT`, in particular whether the viewer's `Host` header is forwarded to the `origin.sessions.<base DNS>` origin.
-- Confirm how IPV Core and performance testing call the Private API (private DNS, or VPC endpoint-specific hostnames) before any move to `STRICT`.
 - Review the `tlsVersion` access-log data to decide whether a TLS 1.3-only policy is feasible.
